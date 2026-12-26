@@ -1,0 +1,9 @@
+KOČIČÍ HLAVY, Praha 1935
+
+Mapa: © přispěvatelé OpenStreetMap, licence ODbL 1.0 (openstreetmap.org/copyright). Patra domů: RÚIAN. Výškopis DMR 5G: © ČÚZK, CC BY 4.0.
+Nahrávky: National Jukebox, Library of Congress. Desky z let 1919 až 1922, volné dílo.
+  U svatého Matěje (1920), Před vejtonskou hospodou (1922), Muziky, muziky (1922), Pětatřicátníci (1919).
+Hlasy: vytvořil počítač, model Supertonic 3 (Supertone Inc., OpenRAIL-M).
+Písma: League Gothic a Libre Franklin, SIL Open Font License 1.1 (openfontlicense.org).
+Knihovna: three.js, Copyright 2010-2025 Three.js Authors, licence MIT.
+Postavy, firmy a auta jsou vymyšlené.

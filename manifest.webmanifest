@@ -1,0 +1,24 @@
+{
+ "name": "Kočičí hlavy – Praha 1935",
+ "short_name": "Kočičí hlavy",
+ "lang": "cs",
+ "start_url": "./index.html",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#14171d",
+ "theme_color": "#14171d",
+ "icons": [
+  {
+   "src": "ikona-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "ikona-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
