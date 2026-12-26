@@ -1,0 +1,15 @@
+# Šofér – Praha 1935
+
+Hra v prohlížeči, běží na [pansofer.cz](https://pansofer.cz). Web se nasazuje z větve `main`.
+
+| Soubor | Co v něm je |
+|---|---|
+| `index.html` | stránka, vzhled, stahování dat |
+| `hra.js` | celá hra |
+| `knihovny.js` | three.js a fflate |
+| `data/` | mapa, trasy a seznam hlasů |
+| `hlasy/` | jednotlivé věty, stahují se, až když je někdo řekne |
+| `desky/` | gramofonové desky, stahují se až při hraní |
+
+Před nasazením změny spusťte `node nastroje/verze.mjs`, doplní do `index.html` nové otisky souborů.
+Verzi do jednoho souboru bez internetu udělá `node nastroje/jeden-soubor.mjs sofer-1935.html`.
