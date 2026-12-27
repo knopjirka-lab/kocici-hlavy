@@ -2112,7 +2112,7 @@ const ACT_L = {
 
 /* Hospoda, volnočasové hry a vedlejší úkoly. Klíč = hlas, text = co říká. */
 const SIDE_L = {
-  skyt: ['hrdina', 'Škyt!'], op1: ['hrdina', 'Kdo mi hýbe s tou Prahou?'], op2: ['hrdina', 'Tahle ulice tu včera nebyla.'], op3: ['hrdina', 'Dvě radnice, dva orloje. A na obou je jiný čas.'], op4: ['hrdina', 'Já nejsem opilý. To jen ta dlažba jde proti mně.'], op5: ['hrdina', 'Domů je to rovně. Jen nevím, které rovně.'], rano: ['hrdina', 'Kde to jsem? A čí je to klobouk?'],
+  skyt: ['hrdina', 'Škyt!'], op1: ['hrdina', 'Kdo mi hýbe s tou Prahou?'], op2: ['hrdina', 'Tahle ulice tu včera nebyla.'], op3: ['hrdina', 'Dvě radnice, dva orloje. A na obou je jiný čas.'], op4: ['hrdina', 'Já nejsem opilý. To jen ta dlažba jde proti mně.'], op5: ['hrdina', 'Domů je to rovně. Jen nevím, které rovně.'], op6: ['hrdina', 'Ó, dal bych si pivko.'], op7: ['hrdina', 'Už mám žízeň.'], op8: ['hrdina', 'Z toho řízení člověku hodně vyschne.'], op9: ['hrdina', 'A pojď mi další pivko.'], rano: ['hrdina', 'Kde to jsem? A čí je to klobouk?'],
   koul: ['hostinsky', 'Všech devět! To tu nebylo od císaře pána!'], vedle: ['hostinsky', 'Ta byla do okna. Okno je za dvacku.'], oko: ['hostinsky', 'Oko bere! Kdo má jedenadvacet, ten má pravdu.'], okoA: ['hostinsky', 'Vyhrál. Asi se karty spletly.'], okoB: ['hostinsky', 'Bank bere. Bank má doma pět dětí.'], slivA: ['hostinsky', 'Slivovice od strejdy. Strejda už nevidí, ale vaří dál.'], utop: ['hostinsky', 'Utopenec. Ten se utopil pro dobrou věc.'],
   strel: ['strelnice', 'Pojďte si střelit! Kdo trefí Smrtku, dostane hodinu navíc!'], strelA: ['strelnice', 'To je ruka! Vyberte si cenu. Medvěda ne, ten je můj.'], strelB: ['strelnice', 'Kachna žije. Kachna děkuje.'],
   ryba: ['rybar', 'Ticho. Ryby spí. A ta velká už dvacet let.'], rybaA: ['rybar', 'No vida! Letos první, co není bota.'], rybaB: ['rybar', 'Utekla. Šla to říct ostatním.'], sumec: ['rybar', 'To je Otík! Sumec Otík! Pusťte ho, má rodinu!'],
@@ -2279,7 +2279,7 @@ const DALSI_L = {
   fo7: ['trener', 'Čtyři na čtyři, dva poločasy. Faulovat se smí jen slušně.'],
   pl0: ['hrdina', 'Voda je krásná. Necítím nohy, ale je krásná.'],
   pl1: ['hrdina', 'Právě mě předjel kapr. Zprava.'],
-  pl2: ['hrdina', 'Tak. A teď jsem umytý až do jara.'],
+  pl2: ['hrdina', 'Tak. A tak jsem umytý až do jara.'],
   ta0: ['hrdina', 'Já vám něco prozradím. Když nevím, kde to je, jedu pomalu a říkám, že je to historické.'],
   ta1: ['hrdina', 'Pst. Já žádné zkratky neznám. Já se jen ztrácím sebejistě.'],
   ta2: ['hrdina', 'Jednou jsem vezl poslance. Chtěl doleva, pak doprava, a zaplatil to někdo jiný.'],
@@ -3726,7 +3726,7 @@ function drunkTick(dt) {
   // oči: obraz se houpe, rozmazává a dvojí
   const rot = clamp((Math.sin(T * .62) * .9 + Math.sin(T * .27) * .5) * d, -8, 8) * (inside ? .55 : 1), bl = Math.max(0, (d - 1.2) * .5 * (.65 + .35 * Math.sin(T * .9))), c = renderer.domElement; c.style.transform = `rotate(${rot.toFixed(2)}deg) scale(${(1.02 + Math.abs(rot) * .016 + .012 * d).toFixed(3)}) skewX(${(Math.sin(T * .41) * .8 * k * 3).toFixed(2)}deg)`; c.style.filter = bl > .15 ? `blur(${bl.toFixed(1)}px) saturate(${(1 + k * .35).toFixed(2)})` : ''; $('mini').style.transform = `rotate(${(Math.sin(T * .7) * 14 * k).toFixed(1)}deg)`; DR.nav = d > 1.8 ? (Math.sin(T * .55) * .9 + Math.sin(T * 1.7) * .3) * k : 0;
   if (gram.el) { gram.el.preservesPitch = false; gram.el.playbackRate = 1 + Math.sin(T * .9) * .055 * k - .03 * k; } if (audio.fog) audio.fog.frequency.setTargetAtTime(lerp(16000, 750, Math.sqrt(k)), audio.ctx.currentTime, .4);
-  if ((DR.gT -= dt) < 0) { DR.gT = 2.4; lastD = ''; } if ((DR.lineT -= dt) < 0) { DR.lineT = 8 + Math.random() * 10; if (!STORY.cur && !TAXI.ride && !rec.busy() && !VN.mode) { if (d > 1.4 && Math.random() < .62) taj(); else heroSay(Math.random() < .4 ? 'skyt' : 'op' + (1 + Math.floor(Math.random() * 5))); } }
+  if ((DR.gT -= dt) < 0) { DR.gT = 2.4; lastD = ''; } if ((DR.lineT -= dt) < 0) { DR.lineT = 8 + Math.random() * 10; if (!STORY.cur && !TAXI.ride && !rec.busy() && !VN.mode) { if (d > 1.4 && Math.random() < .62) taj(); else heroSay(Math.random() < .4 ? 'skyt' : 'op' + (1 + Math.floor(Math.random() * 9))); } }
   if (d > 2 && hero.on && (DR.seenT -= dt) < 0) { DR.seenT = 9; const p = people.list.find(p => here(p) && !p.vk && !p.ai && p.st !== 'fly' && p.st !== 'down' && Math.hypot(p.x - hero.x, p.z - hero.z) < 5); if (p) { say(p, _pk(DRUNK_L[p.sex === 'f' ? 'f' : 'm']), 1); p.face = 2.5; } }
 }
 const TAJ = Object.keys(DALSI_L).filter(k => /^ta\d/.test(k)); function taj(k) { // co opilý Vojta neměl říkat nahlas: každé tajemství jednou, než dojdou
