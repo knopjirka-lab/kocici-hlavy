@@ -6,6 +6,14 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="Volná jízda i chůze Prahou podzimu 1935. Taxík, hospody, byt, slavné budovy zevnitř a ukradená Smrtka z Orloje."><meta name="apple-mobile-web-app-title" content="Šofér"><link rel="icon" type="image/png" href="ikona-192.png"><link rel="apple-touch-icon" href="ikona-180.png">
+<script>
+// z http na https: nejdřív si prohlížeč ověří, že zabezpečená adresa funguje, a rozehraná hra se vezme s sebou
+(() => {
+  const K = /^(kocici|sofer)-/, D = 'pansofer.cz', mam = () => { try { return Object.keys(localStorage).filter(k => K.test(k)); } catch (e) { return []; } };
+  if (location.hostname === D && location.protocol === 'http:') fetch('https://' + D + '/CNAME', { mode: 'no-cors', cache: 'no-store' }).then(() => { const o = {}; for (const k of mam()) o[k] = localStorage.getItem(k); const h = Object.keys(o).length ? '#prenos=' + encodeURIComponent(JSON.stringify(o)) : location.hash; location.replace('https://' + D + location.pathname + location.search + (h.length < 6e5 ? h : '')); }, () => {});
+  else if (location.hash.startsWith('#prenos=')) { const h = location.hash.slice(8); history.replaceState(null, '', location.pathname + location.search); if (document.referrer.startsWith('http://' + D) && !mam().length) try { const o = JSON.parse(decodeURIComponent(h)); for (const k in o) if (K.test(k)) localStorage.setItem(k, String(o[k])); } catch (e) { /* hra začne od začátku */ } }
+})();
+</script>
 <script>window.KOFI="https://ko-fi.com/pansofer"</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="dd6fbf7b-b2ad-4bc3-b720-9a332f68de13" data-tag="sofer"></script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -16,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://pansofer.cz/">
 <title>Šofér – Praha 1935</title>
 <link rel="preload" href="pisma/liga-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="pisma/liga-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="knihovny.js?v=1c802b48" as="script"><link rel="modulepreload" href="hra.js?v=873c63fb">
+<link rel="preload" href="knihovny.js?v=1c802b48" as="script"><link rel="modulepreload" href="hra.js?v=f3761d61">
 <script>
 /* Hlídač startu: když se cokoli pokazí, napíše to na obrazovku místo tichého zamrznutí. */
 (function () {
@@ -234,6 +242,6 @@ body.slaba #film i{display:none}body.slaba *{text-shadow:none}
 
 <script>window.DESKY = [["c4", "U svatého Matěje, 1920"], ["c6", "Před vejtonskou hospodou, 1922"], ["c7", "Muziky, muziky, musíte krásně hrát, 1922"], ["d4", "Pětatřicátníci, 1919"], ["n1", "Královský tulák, foxtrot Anselma Goetzla z Karlína, 1919"], ["n2", "Sametová dáma, foxtrot, 1919"], ["n3", "Dva malé dřeváčky, foxtrot, 1922"], ["n4", "Smiles, foxtrot, 1918"], ["n5", "April Showers, foxtrot, 1921"], ["n6", "Lucemburský valčík, hvízdá Guido Gialdini"], ["n7", "Maurice Tango, banjo Fred van Eps"], ["n8", "Castle House Rag, Europe’s Society Orchestra, 1914"], ["n9", "Maple Leaf Rag, kapela námořní pěchoty, 1906"], ["n10", "Whistling Rufus, Peerless Orchestra"], ["n11", "Hvízdálek a jeho pes, kapela Arthura Pryora"], ["n12", "Pochod Všechno je vzhůru nohama, kapela Arthura Pryora"], ["n13", "Brahms: Uherský tanec, 1910"], ["n14", "Fleurette, orchestr Victora Herberta, 1910"], ["n15", "Přídavek, orchestr Victora Herberta, 1910"], ["n16", "Valčík První polibek, okarína Mosè Tapiero"], ["n17", "Bizet: Farandola z Arlésanky, 1910"], ["n18", "Mendelssohn: Jarní píseň, 1909"], ["n19", "Vypravěčův valčík, mandolína Samuel Siegel"], ["n20", "Puccini: Musettin valčík, hvízdá Guido Gialdini"]];</script>
 <script defer src="knihovny.js?v=1c802b48" onload="__js(184000)" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
-<script type="module" src="hra.js?v=873c63fb" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
+<script type="module" src="hra.js?v=f3761d61" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
 </body>
 </html>
