@@ -1,0 +1,18 @@
+# Cloudflare Pages: jak dlouho si prohlížeč soubory pamatuje.
+# Soubory s otiskem obsahu (?v=…) se nikdy nemění, proto rok.
+# Jména v hlasy/ jsou otisk textu věty, ne nahrávky: přemluvená věta má stejné jméno, proto jen hodina.
+# Pravidla se nesmějí překrývat, Cloudflare by hodnoty spojil.
+/hra.js
+  Cache-Control: public, max-age=31536000, immutable
+/knihovny.js
+  Cache-Control: public, max-age=31536000, immutable
+/data/*
+  Cache-Control: public, max-age=31536000, immutable
+/hlasy/*
+  Cache-Control: public, max-age=3600
+/pisma/*
+  Cache-Control: public, max-age=86400
+/desky/*
+  Cache-Control: public, max-age=86400
+/zvuky/*
+  Cache-Control: public, max-age=86400
