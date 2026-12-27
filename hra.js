@@ -4197,14 +4197,15 @@ const STORY = {
   },
   t_rano(c) {
     if (c.st === 1 && !inside) { EXT.rano = 1; this.nextIn(c, 1.5); } if (c.st === 1.5) { c.b = 'Paní domácí něco křičí na schodech'; if (c.t > .6 && !c.x1) { c.x1 = 1; vox.hush(); rec.until = 0; this.tell('v_z2'); } if (c.x1 && c.t > 2.5) { this.nextIn(c, 2); c.cil(); } }
-    else if (c.st === 2) { if (inside && inside.id === 'podkrovi') c.b = 'Sejděte na ulici, dveře máte za zády'; else c.b = `Hostinec U Rozlitého džbánu   ${NAV.on ? Math.round(NAV.len / 10) * 10 + ' m' : ''}`; if (inside && inside.def.pub) { this.nextIn(c, 3); clearGoal(); this.tell('v_v1'); c.b = 'Hostinský vysvětluje práci'; } }
-    else if (c.st === 3) { if (!inside) { this.nextIn(c, 2); c.cil(); return; } if (!inside.def.pub) { this.nextIn(c, 2); c.cil(); return; } if (c.t > 3 && this.spoken() && !VN.mode) SLUZ.start({ goal: 6, done: ok => { if (ok) { this.tell('v_v2'); this.nextIn(c, 4); } else { this.tell('v_v3'); this.nextIn(c, 3); } }, bad: () => {} }); }
+    else if (c.st === 2) { if (inside && inside.id === 'podkrovi') c.b = 'Sejděte na ulici, dveře máte za zády'; else c.b = `Hostinec U Rozlitého džbánu   ${NAV.on ? Math.round(NAV.len / 10) * 10 + ' m' : ''}`; if (inside && inside.def.pub) { clearGoal(); if (c.obslouzil) this.nextIn(c, 4); else { this.nextIn(c, 3); this.tell('v_v1'); c.b = 'Hostinský vysvětluje práci'; } } }
+    else if (c.st === 3) { if (!inside) { this.nextIn(c, 2); c.cil(); return; } if (!inside.def.pub) { this.nextIn(c, 2); c.cil(); return; } if (c.t > 3 && this.spoken() && !VN.mode) SLUZ.start({ goal: 6, done: ok => { if (ok) { c.obslouzil = 1; this.tell('v_v2'); this.nextIn(c, 4); } else { this.tell('v_v3'); this.nextIn(c, 3); } }, bad: () => {} }); }
     else if (c.st === 4) { c.b = 'Hostinský počítá drobné'; if (!inside) { this.nextIn(c, 2); c.cil(); return; } if (c.t > 2 && this.spoken()) { this.nextIn(c, 5); this.rvacka(c); } }
-    else if (c.st === 5 && c.rv) { if (c.t > 1.5 && (this.spoken() || c.t > 13)) { const f = c.rv; c.rv = null; f(); } }
+    else if (c.st === 5 && c.rv) { if (!inside) { c.rv = null; this.nextIn(c, 2); c.cil(); return; } if (c.t > 1.5 && (this.spoken() || c.t > 13)) { const f = c.rv; c.rv = null; f(); } }
     else if (c.st === 6) { c.b = 'Hostinský odpočítává výplatu'; if (c.t > 2 && this.spoken()) { this.tell('v_k1'); this.nextIn(c, 7); } } else if (c.st === 7 && c.t > 2 && this.spoken()) { this.done(30, 20); toast(`Libuše stojí na Staroměstském náměstí, jinam se nevešla. ${kc(30)}`, 6); }
   },
+  drzi() { const c = this.cur; if (!c || c.id !== 'rano' || !inside || !inside.def.pub) return ''; return c.st === 5 ? 'Pepek Kudla vás ještě nepustí. Nejdřív klobouky, pak ulice.' : c.st === 4 && !c.prohral ? 'Hostinský ještě počítá drobné. Bez výplaty přece neodejdete.' : ''; }, // proč teď nejde z hospody odejít; po prohře se smí ven a příběh počká
   rvacka(c) { // Pepek Kudla se posmívá, pak letí klobouky
-    fadeTo(() => { VN.odsun = true; reRoom(); hero.x = .3; hero.z = 1.7; hero.yaw = footYaw = -Math.PI / 2; for (const q of ['v_r1', 'v_r2', 'v_r3']) this.tell(q); const start = () => RVAC.start({ n: 3, boss: 1, clean: 1, done: w => { if (w) { fadeTo(() => { VN.odsun = false; reRoom(); }); this.tell('v_r4'); this.nextIn(c, 6); } else { this.tell('v_r6'); this.nextIn(c, 4); } }, bad: () => { this.nextIn(c, 4); } }); c.st = 5; c.t = 0; c.rv = start; c.b = 'Pepek Kudla má řeči'; });
+    fadeTo(() => { if (!inside) { this.nextIn(c, 2); c.cil(); return; } VN.odsun = true; reRoom(); hero.x = .3; hero.z = 1.7; hero.yaw = footYaw = -Math.PI / 2; for (const q of ['v_r1', 'v_r2', 'v_r3']) this.tell(q); const start = () => RVAC.start({ n: 3, boss: 1, clean: 1, done: w => { if (w) { fadeTo(() => { VN.odsun = false; reRoom(); }); this.tell('v_r4'); this.nextIn(c, 6); } else { c.prohral = 1; this.tell('v_r6'); this.nextIn(c, 4); } }, bad: () => { this.nextIn(c, 4); } }); c.st = 5; c.t = 0; c.rv = start; c.b = 'Pepek Kudla má řeči'; });
   },
   // 10. Anežka
   c_anezka() { this.cur.b = 'Zastavte v Hybernské před nádražím'; const c = this.cur; if (hero.on) { c.b = 'Dojděte si pro Libuši a přijeďte sem autem'; } this.goal(738, -212, 'Hybernská, od nádraží'); },
@@ -4603,6 +4604,7 @@ const goIn = (id, P) => { audio.door(); fadeTo(() => enterRoom({ id, x: P.x, z: 
 /* co je po ruce uvnitř; volá chůze */
 function roomNear(c) {
   const R = inside; if (VN.mode && VN.mode.near) { const n = VN.mode.near(); if (n !== undefined) { near1 = n; return; } }
+  const drzi = STORY.drzi(); if (drzi) { if (hero.z > R.D / 2 - 1.3 && Math.abs(hero.x) < 1.2) near1 = { t: R.def.out || 'Ven na ulici', f: () => hlasUkaz(drzi, 3, true) }; return; }
   if (!R.def.nodoor && hero.z > R.D / 2 - 1.3 && Math.abs(hero.x) < 1.2) { near1 = { t: R.def.out || 'Ven na ulici', f: () => { audio.door(); fadeTo(leaveRoom); } }; return; }
   for (const a of R.acts) { if (a.if && !a.if()) continue; const q = Math.hypot(a.x - hero.x, a.z - hero.z); if (q < a.r) c(q * .8, { t: typeof a.t === 'function' ? a.t() : a.t, f: a.f }); }
   for (const p of people.list) if (here(p) && !p.mute) { const q = Math.hypot(p.x - hero.x, p.z - hero.z); if (q < 2) c(q + .3, { t: p.char ? 'Promluvit: ' + p.char.name : 'Promluvit', f: () => { p.face = 4; say(p, nextLine(p), 2); } }); }
