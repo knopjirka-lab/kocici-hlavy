@@ -224,7 +224,7 @@ def podrobnost(a):
     if i < 2: rousy(S, [11, 6][i])
     postroj(S, [1, .4, 0][i]); return uloz(S)
 if __name__ == '__main__':
-    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'kun.bin'); V0, T0 = pole(.0065); print('hrubá síť', len(T0)); M = dict(kosti=KOSTI, J=J, udidlo=[.085, *hl(.475, -.085)], noz=[0, *hl(.64, -.02)], lod=[]); D = b''
+    out = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'data', 'kun.bin'); V0, T0 = pole(.0065); print('hrubá síť', len(T0)); M = dict(kosti=KOSTI, J=J, udidlo=[float(povrch(A(0, *hl(.475, -.085)), A(1, 0, 0), .25)[0] + .016), *hl(.49, -.112)], noz=[0, *hl(.64, -.02)], lod=[]); D = b''
     with Pool(3) as pool: U = pool.map(podrobnost, [(i, V0, T0) for i in range(3)])
     for i, u in enumerate(U):
         L = dict(n=u['p'].shape[1], t=len(u['f'])); u['p'] = np.diff(u['p'].astype(int), axis=1, prepend=0).astype('<i2'); u['f'] = np.diff(u['f'].astype(int), prepend=0).astype('<i2')
