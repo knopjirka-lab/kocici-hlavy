@@ -2097,7 +2097,7 @@ const vox = {
   async init() { try { const t = new TextDecoder().decode(await window.__data('hlasy')), S = new Set(); for (let i = 0; i + 11 <= t.length; i += 11) S.add(t.slice(i, i + 11)); this.clips = S; } catch (e) { this.clips = null; } },
   otisk(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0'); },
   ma(k) { return !!this.clips && this.clips.has(this.otisk(k)); },
-  key(p, t) { const s = p.sex === 'f' ? 'f' : 'm'; for (const k of [p.vk, p.v2 ? s + '2' : null, s]) if (k && this.ma(k + '|' + t)) return k + '|' + t; return null; },
+  key(p, t) { const s = p.sex === 'f' ? 'f' : 'm'; for (const k of [p.vk, s]) if (k && this.ma(k + '|' + t)) return k + '|' + t; return null; },
   predem(t, p) { if (!audio.ctx || !this.clips) return Promise.resolve(); const k = p ? this.key(p, t) : null; return k ? this.get(k).catch(() => {}) : Promise.resolve(); },
   async get(k) { let b = this.buf.get(k); if (!b) { const r = await fetch(window.__soubor('hlasy/' + this.otisk(k) + '.ogg')); if (!r.ok) throw new Error('hlas ' + r.status); b = await audio.ctx.decodeAudioData(await r.arrayBuffer()); if (this.buf.size > 60) this.buf.delete(this.buf.keys().next().value); this.buf.set(k, b); } return b; },
   OZV: { ulice: [.42, .13, 7], pokoj: [.32, .16, 9], hospoda: [.5, .2, 8], kostel: [3.4, .5, 3.4], sal: [1.5, .34, 4.5], hala: [2.2, .4, 3.8], sklep: [.9, .3, 5] }, okey: '',
@@ -2125,95 +2125,95 @@ const RADIO_P = { sex: 'm', vk: 'rozhlas', nm: 'Rozhlas:', far: true, vr: 1, las
 function radioSay(t, prio = 1) { if (prio < 2 && (rec.busy() || rec.q.length || TAXI.q.length)) return false; if (prio >= 3) { say(RADIO_P, t, 3); return true; } if (!vox.ma('rozhlas|' + t)) return false; startTalk(RADIO_P, t, prio); return true; }
 
 const LINES = {
-  greet: [['Má úcta, vašnosti!'], ['Uctivá poklona! A teď uhněte, nesu polívku.'], ['Rukulíbám! Teda pardon, zvyk.', 'm'], ['Dobrý den přeju. A dost, víc od vás nechci.'], ['Služebník! Jen mi prosím nedávejte nic dělat.', 'm'], ['Poroučím se. A vy radši taky, jde sem strážník.'], ['Jemináčku, vy ještě žijete?', 'f'], ['Zdravím vás! Půjčil bych si korunu, ale nechci začínat hned.', 'm'], ['Zdařbůh, mladý pane! V tom klobouku vypadáte skoro bohatě.'], ['Těší mě. Tedy zatím.', 'f']],
+  greet: [['Má úcta, vašnosti! Copak rodina, zdráva?'], ['Uctivá poklona! A teď z cesty, nesu polívku.'], ['Rukulíbám! Teda pardon, to je zvyk.', 'm'], ['Dobrej den přeju. A dost, víc vode mě nečekejte.'], ['Služebník! Jen mi prosím vás nedávejte nic na práci.', 'm'], ['Poroučím se. A vy radši taky, de sem strážník.'], ['Jemináčku, pane Novotnej, vy eště žijete?', 'f'], ['Má poklona! Pučil bych si korunu, ale nerad bych začínal hned.', 'm'], ['Zdařbůh, mladej pane! V tom klobouku vypadáte skoro bohatě.'], ['No to mě těší, mladej pane. Teda zatím.', 'f']],
   idle: [
-    ['Orloj jde napřed. Nebo já pozadu.'], ['Počítala jsem apoštoly na Orloji. Vyšlo mi jich třináct, a ten třináctý prodával párky.', 'f'], ['Na Karlově mostě fouká tak, že i svatí jdou domů.'], ['Říkal, že bude čekat pod koněm. Čekal tam jen ten kůň.', 'f'],
-    ['V Lucerně hrají jazz. Tchyně tančila. Už nehrají.', 'm'], ['Koupil jsem si párek na Václaváku. Ten párek mě přežije.', 'm'], ['Dvě deci v kavárně za čtyři koruny! To už je loupež s obsluhou.'], ['Národ sobě! A já zase nemám lístek.'],
-    ['Elektrika prý jede za tři minuty. To slyším už půl hodiny.'], ['Vltava je dneska krásná. Hlavně z dálky.'], ['Racek mi sebral housku. A pak se vrátil pro máslo.'], ['V Pařížské mají klobouk za dvě stovky. Za to bych chtěla i toho pána pod ním.', 'f'],
-    ['Pan rada si koupil gramofon. A jednu desku. Celý dům už ji umí nazpaměť.'], ['Husův pomník? Ten jediný tu drží slovo.'], ['Doktor mi zapověděl pivo. Tak jsem vyměnil doktora.', 'm'], ['Já nejsem klepna. Já jen vím všechno první.', 'f'],
-    ['Kdyby hloupost kvetla, máme tu botanickou zahradu, himlhergot.'], ['Za císaře pána by se tohle nestalo! Stalo, ale německy.'], ['Nesu domů šest housek. Tedy čtyři. Tedy už jen dvě.'], ['Včera jsem přestal kouřit. Dnes jsem přestal s přestáváním.', 'm'],
-    ['Kruciprdel, já nechal doma puštěnou vodu!', 'm'], ['Náš pes se jmenuje Baron. Já Franta. Hádejte, kdo spí v posteli.', 'm'], ['Paní radová má nový klobouk. Vypadá v něm jak lampa z nádraží.', 'f'], ['Slyšeli jste rozhlas? Zase nic. A ještě to praskalo.'],
-    ['Předsevzala jsem si, že nebudu hřešit. Pak jsem vyšla z domu.', 'f'], ['Biograf byl včera skvostný. Já tedy spal, ale skvostně.', 'm'], ['Dnešní mládež tancuje foxtrot. My jsme se kazili mnohem pomaleji.'], ['Mně je u zadnice, co si myslí sousedi. Proč, co povídali?'],
-    ['Čtyři roky chodím kolem Prašné brány. A ještě nikdo neotevřel.', 'f'], ['Obecní dům je překrásný. Zvlášť bufet.', 'm'], ['Golem prý leží na půdě a nic nedělá. U nás se tomu říká strýc.', 'm'], ['Tady se jezdí vlevo, mladý pane. Zatím.']
+    ['Vorloj jde napřed. Nebo já pozadu.'], ['Počítala jsem apoštoly na Vorloji. Vyšlo mi jich třináct, a ten třináctej prodával párky.', 'f'], ['Na Karláku fouká, že i ti svatí jdou domů.'], ['Říkal, že bude čekat pod koněm. Čekal tam jen ten kůň.', 'f'],
+    ['V Lucerně hrajou džez. Tchyně si šla zatancovat. Už nehrajou.', 'm'], ['Koupil jsem si na Václaváku párek. Ten párek mě přežije.', 'm'], ['Dvě deci v kavárně za čtyři koruny! To už je loupež s vobsluhou.'], ['Národ sobě! A já zase nemám lístek.'],
+    ['Elektrika prej jede za tři minuty. To slyším už půl hodiny.'], ['Vltava je dneska krásná. Hlavně z dálky, že jo.'], ['Racek mi štípnul housku. A pak se vrátil pro máslo, lump.'], ['V Pařížský maj klobouk za dvě stovky. Za to bych chtěla i toho pána pod ním.', 'f'],
+    ['Pan rada si koupil gramofon. A jednu desku. Už ji umí celej barák nazpaměť.'], ['Mistr Jan Hus? Ten jedinej tu drží slovo.'], ['Doktor mi zapověděl pivo. Tak jsem vyměnil doktora.', 'm'], ['Já nejsem žádná klepna. Já jen vím všecko první.', 'f'],
+    ['Kdyby hloupost kvetla, máme tu botanickou zahradu, himlhergot.'], ['Za císaře pána by se tohle nestalo! Teda stalo, ale německy.'], ['Nesu domů šest housek. Teda čtyry. Teda už jen dvě.'], ['Včera jsem přestal kouřit. A dneska jsem přestal s přestáváním.', 'm'],
+    ['Krucinál, já nechal doma puštěnou vodu!', 'm'], ['Náš pes se menuje Baron. Já Franta. Hádejte, kdo spí v posteli.', 'm'], ['Paní radová má novej klobouk. Vypadá v něm jak lampa z nádraží.', 'f'], ['Poslouchali jste rozhlas? Zase nic. A eště to praskalo.'],
+    ['Umínila jsem si, že nebudu hřešit. A pak jsem vyšla z domu.', 'f'], ['V biografu to bylo včera skvostný. Já teda spal, ale skvostně.', 'm'], ['Dnešní mládež tancuje foxtrot. My se kazili mnohem pomalejc.'], ['Mně je u zadnice, co si sousedi myslej. Proč, co povídali?'],
+    ['Čtyry roky chodím kolem Prašný brány. A eště nikdo neotevřel.', 'f'], ['Vobecní dům je překrásnej. Zvlášť bufet.', 'm'], ['Golem prej leží na půdě a nic nedělá. U nás se tomu říká strejc.', 'm'], ['Tady se jezdí vlevo, mladej pane. Zatím.']
   ],
-  snow: [['Chumelí a chodník neodhrnutý. Domovník prý čeká na jaro.'], ['Uklouzla jsem třikrát. Pokaždé s grácií.', 'f'], ['Sníh je nádherný. Z okna. Od kamen. S grogem.'], ['Na Štědrý den kapr, na Silvestra kocovina. Tradice, vašnosti.'], ['Mrzne, až praští. Mně teda hlavně v kříži.'], ['Kaštany! Horké kaštany! Studené už jsem snědl.', 'm']],
-  rain: [['Prší. Konečně se ta okna umyjí sama.'], ['Paraple mám doma. Je mu tam hej.'], ['Do levé boty mi teče. Z pravé už to vytéká.'], ['Kočičí hlavy kloužou jak úhoř. A ten je aspoň k jídlu.', 'm']],
-  plavec: [['Člověče, vylezte! Ryby budou mít rýmu.', 'f'], ['Hele, plavec. V prosinci otužilec, jinak opilec.', 'm'], ['Pane, most je hned vedle!'], ['Má to styl. A modré rty.', 'f'], ['Nohy víc od sebe! Já závodil v Podolí.', 'm'], ['Vsadím korunu, že doplave.', 'm']],
-  night: [['V tuhle hodinu chodí ven jen lapkové a pejskaři. A já psa nemám.'], ['Já nejdu z hospody. Já jdu do další.', 'm'], ['Pst! Paní domácí spí. Teda dělá, že spí.', 'f'], ['Lampář byl zase v hospodě. Svítí jen lampy po cestě k ní.']],
-  bump: [['Račte dávat bacha, vy trdlo!'], ['Co do mě vrážíte, vy nemehlo?'], ['Strkejte si doma do kredence!'], ['Místa jak na Letné, a on musí přese mě.'], ['No dovolte! Já jsem vdaná! Bohužel.', 'f']],
+  snow: [['Chumelí a chodník neodhrnutej. Domovník prej čeká na jaro.'], ['Uklouzla jsem třikrát. Pokaždý s grácií.', 'f'], ['Sníh je nádhernej. Z vokna. Vod kamen. A s grogem.'], ['Na Štědrej den kapr, na Silvestra kocovina. Tradice, vašnosti.'], ['Mrzne, až praští. Mně teda hlavně v kříži.'], ['Kaštany! Horký kaštany! Ty studený už jsem sněd.', 'm']],
+  rain: [['Prší. Konečně se ty vokna umejou sama.'], ['Paraple mám doma. Tomu je tam hej.'], ['Do levý boty mi teče. Z pravý už to vytejká.'], ['Kočičí hlavy kloužou jak ouhoř. A ten je aspoň k jídlu.', 'm']],
+  plavec: [['Člověče, vylezte! Budou mít ryby rýmu.', 'f'], ['Heleďme, plavec. V prosinci buď otužilec, nebo vopilec.', 'm'], ['Člověče zlatá, most je hned vedle!'], ['No prosím, má to styl. A modrý rty.', 'f'], ['Nohy víc vod sebe! Já závodil v Podolí.', 'm'], ['Koukejte na něj! Já vsadím korunu, že doplave.', 'm']],
+  night: [['V tuhle hodinu choděj ven jen lapkové a pejskaři. A já psa nemám.'], ['Kdepak, já nejdu z hospody. Já jdu do další.', 'm'], ['Pst! Paní domácí spí. Teda dělá, že spí.', 'f'], ['Lampář byl zase v hospodě. Svítěj jen lampy po cestě k ní.']],
+  bump: [['Račte dávat bacha, vy trdlo!'], ['Copak do mě vrážíte, vy nemehlo?'], ['Strkejte si doma do kredence!'], ['Místa jak na Letný, a von musí zrovna přese mě.'], ['No dovolte! Já jsem vdaná! Bohužel.', 'f']],
   dodge: [
-    ['Ježíšmarjá, vy jezdíte jak prase na ledě!'], ['Kde vám dali šoférák? V tombole?!'], ['Tohle je trotoár, vy vole! Tro-to-ár!'], ['Brzda je ta uprostřed, vy kopyto!'], ['Můj pětiletý jezdí líp! A to má koloběžku!', 'f'], ['Málem jsem vylil pivo, vy hovado nekřtěné!', 'm'],
-    ['Kruci, vždyť mám nové polobotky!', 'm'], ['Píšu si číslo! Nemá někdo inkoust?'], ['Jezdíte, jako když tchyně tancuje čardáš!'], ['To je automobil, ne beranidlo, prevíte!'], ['Zavolám strážníka! Je to můj švagr!'], ['Do háje zeleného, já ještě nedědil!', 'm'],
-    ['Kupte si drožku, vy blázne! Kůň má aspoň rozum!'], ['Je mi sedmdesát a skáču tu jak koza!'], ['Klacku nevychovaný! Lumpe benzinový!', 'f'], ['Vlevo! Jezdí se vlevo, vy troubo!']
+    ['Ježíšmarjá, dyť jezdíte jak prase na ledě!'], ['Kde vám dali šoférskej papír? V tombole?'], ['Tohle je trotoár, vy vole! Tro-to-ár!'], ['Brzda je ta prostřední, vy kopyto!'], ['Můj pětiletej jezdí líp! A to má koloběžku!', 'f'], ['Málem jsem vylil pivo, vy hovado nekřtěný!', 'm'],
+    ['Kruci, dyť mám nový polobotky!', 'm'], ['Píšu si číslo! Nemáte někdo inkoust?'], ['Jezdíte, jako dyž tchyně tancuje čardáš!'], ['To je automobil, a ne beranidlo, prevíte!'], ['Já zavolám strážníka! Je to můj švagr!'], ['Do háje zelenýho, dyť já eště nedědil!', 'm'],
+    ['Kupte si drožku, vy blázne! Kůň má aspoň rozum!'], ['Sedmdesát mi je, a skáču tu jak koza!'], ['Klacku nevychovaná! Lumpe benzinová!', 'f'], ['Vlevo! Jezdí se vlevo, vy troubo!']
   ],
-  hit: [['Nic se nestalo. Ten kyčel byl stejně po dědečkovi.'], ['Au! Kruciprdel! Hleďme, srovnalo mi to záda.'], ['Tohle vám nedaruju! Nic jiného vám taky nedaruju!'], ['Zuby mám. Moment, tyhle nejsou moje.'], ['Mně nic není! Ale vy vypadáte mizerně!'], ['Viděl jsem světlo. Byly to vaše reflektory, vole.', 'm'], ['Na tohle jsem příliš stár a málo opilý.', 'm'], ['Říkala jsem, že nemám vylézat z peřin!', 'f']],
-  horn: [['Netrubte, nejsem hluchý! Prosím?', 'm'], ['Zatrubte si doma na choť!'], ['Troubit račte na posvícení, vy trumpeto!'], ['Slyším vás znamenitě. Jen neuhnu.'], ['To je houkačka, nebo vám umírá husa?'], ['Už běžím. Neběžím.']],
-  crash: [['Bravo! A teď račte zkusit druhou stranu.'], ['Ten dům tam stál už za Karla čtvrtého, vy génie!'], ['Potlesk! Takového vola jsem dlouho neviděl.', 'm'], ['To se vyleští. Ne, nevyleští.'], ['Ta lampa tam byla první, prosím pěkně.'], ['Zeď jedna, šofér nula.'], ['Já bych jednu vlepila tomu, kdo vám půjčil klíčky.', 'f'], ['Pět set let to vydrželo. A pak přijedete vy.']],
-  park: [['Tady stát nemůžete. Tedy můžete, ale jste vůl.'], ['Parkujete jako kráva na ledě, vašnosti.']]
+  hit: [['Ale nic se nestalo. Ten kyčel byl stejně po dědečkovi.'], ['Au! Krucinál! Heleďme, vono mi to srovnalo záda.'], ['Tohle vám nedaruju! Nic jinýho vám taky nedaruju!'], ['Zuby mám. Moment, tydlety nejsou moje.'], ['Mně nic není! Zato vy vypadáte mizerně!'], ['Viděl jsem světlo. Byly to vaše reflektory, vy vole.', 'm'], ['Na tohle jsem moc starej a málo vopilej.', 'm'], ['Já říkala, že nemám vylízat z peřin!', 'f']],
+  horn: [['Netrubte, nejsem hluchej! Co prosím?', 'm'], ['Člověče, zatrubte si doma na choť!'], ['Troubit račte vo posvícení, vy trumpeto!'], ['Slyším vás znamenitě. Jen neuhnu.'], ['To je houkačka, nebo vám umírá husa?'], ['Už běžím, už běžím. No, neběžím.']],
+  crash: [['Bravo! A teď račte zkusit druhou stranu.'], ['Ten barák tam stál už za Karla čtvrtýho, vy génie!'], ['Potlesk, dámy a pánové! Takovýho vola jsem dlouho neviděl.', 'm'], ['To se vyleští. Ne, nevyleští.'], ['Ta lampa tam byla první, prosím pěkně.'], ['Tak si to spočítáme. Zeď jedna, šofér nula.'], ['Já bych tomu, kdo vám pučil klíčky, jednu vlepila.', 'f'], ['Pět set let to vydrželo. A pak přijedete vy.']],
+  park: [['Tady stát nemůžete. Teda můžete, ale jste vůl.'], ['Parkujete jak kráva na ledě, vašnosti.']]
 };
 const CHARACTERS = [
-  { name: 'Orlojník Hanuš Ciferník', sex: 'm', hat: 'cap', coat: '#4a4a3c', leg: '#33302c', hatCol: '#2c2620', hair: '#b9b4aa', mous: 1, at: [128, -178], pitch: .9, lines: ['Orloj jde přesně. To jen ten čas kolem se plete.', 'Smrtka zvoní, lidi tleskají. Mně za mazání koleček netleskal nikdo.', 'Kohout zakokrhal o půl. Říkám mu, ať nepije.'] },
-  { name: 'Květa z Karlova mostu', sex: 'f', hat: 'scarf', coat: '#7a2f38', leg: '#3a3630', hatCol: '#c9a24a', at: [-430, -110], pitch: 1.2, lines: ['Kytičku pro slečnu? Nebo dvě, když nevíte pro kterou.', 'Támhle svatý Jan. Umí mlčet. Učte se.', 'Most stojí na vejcích. Já stojím na nohou a bolí mě obě.'] },
-  { name: 'Strážník Klofáč', sex: 'm', hat: 'police', coat: '#23345a', leg: '#1c2740', hatCol: '#1b2947', hair: '#3a2a1c', mous: 1, at: [352, 150], pitch: .95, lines: ['Jezdí se vlevo, vašnosti. Vpravo jen do příkopu.', 'Pokuta deset korun. Nebo pět a mlčíme oba.', 'Zákon je zákon. Kromě oběda.'] },
-  { name: 'Kamelot Pepík', sex: 'm', hat: 'cap', coat: '#6b6252', leg: '#2c2824', hatCol: '#5a5a48', hair: '#8a6238', at: [610, -196], pitch: 1.25, lines: ['Večerní vydání! Ministr promluvil! Nikdo neví o čem!', 'Zvláštní vydání! Nic se nestalo! Čtěte podrobnosti!', 'Noviny za čtyřicet haléřů, lži zdarma!'] },
-  { name: 'Mecenáška Róza Lakomá', sex: 'f', hat: 'cloche', coat: '#6a3f5a', leg: '#2c2824', hatCol: '#2a2030', at: [-352, 436], pitch: 1.05, lines: ['Prodaná nevěsta! A tentokrát prý se slevou.', 'V první lóži spím nejlépe. Akustika je tam výtečná.', 'Zlatá kaplička. A dveře vržou, jako by byly plechové.'] },
-  { name: 'Profesor Brázda od Musea', sex: 'm', hat: 'bowler', coat: '#6a5a40', leg: '#4a4236', hatCol: '#2c2620', hair: '#8a8378', at: [752, 612], pitch: 1.1, lines: ['Kůň svatého Václava stojí na třech nohách. Já po vernisáži též.', 'V Museu máme velrybu. Tchyni jsem tam vzal na srovnání.', 'Historie se opakuje. Studenti u zkoušky bohužel taky.'] }
+  { name: 'Orlojník Hanuš Ciferník', sex: 'm', hat: 'cap', coat: '#4a4a3c', leg: '#33302c', hatCol: '#2c2620', hair: '#b9b4aa', mous: 1, at: [128, -178], pitch: .9, lines: ['Vorloj jde přesně. To jen ten čas kolem se nějak plete.', 'Smrtka zvoní a lidi tleskaj. Mně za mazání koleček netleskal nikdo.', 'Kohout zakokrhal vo půl. Říkám mu, ať nepije.'] },
+  { name: 'Květa z Karlova mostu', sex: 'f', hat: 'scarf', coat: '#7a2f38', leg: '#3a3630', hatCol: '#c9a24a', at: [-430, -110], pitch: 1.2, lines: ['Kytičku pro slečnu? Nebo dvě, dyž nevíte pro kterou?', 'Tamhle svatej Jan. Ten umí mlčet. Učte se.', 'Most stojí na vejcích. Já na nohách, a bolej mě vobě.'] },
+  { name: 'Strážník Klofáč', sex: 'm', hat: 'police', coat: '#23345a', leg: '#1c2740', hatCol: '#1b2947', hair: '#3a2a1c', mous: 1, at: [352, 150], pitch: .95, lines: ['Jezdí se vlevo, vašnosti. Vpravo jen do příkopu.', 'Pokuta deset korun. Nebo pětka a mlčíme voba.', 'Zákon je zákon. Teda kromě voběda.'] },
+  { name: 'Kamelot Pepík', sex: 'm', hat: 'cap', coat: '#6b6252', leg: '#2c2824', hatCol: '#5a5a48', hair: '#8a6238', at: [610, -196], pitch: 1.25, lines: ['Večerní vydání! Pan ministr promluvil! Nikdo neví vo čem!', 'Zvláštní vydání! Nic se nestalo! Čtěte podrobnosti!', 'Noviny za čtyrycet haléřů, lži zadarmo!'] },
+  { name: 'Mecenáška Róza Lakomá', sex: 'f', hat: 'cloche', coat: '#6a3f5a', leg: '#2c2824', hatCol: '#2a2030', at: [-352, 436], pitch: 1.05, lines: ['Prodaná nevěsta! A tentokrát prej se slevou.', 'V první lóži se mi spí nejlíp. Je tam skvostná akustika.', 'Zlatá kaplička, a dveře vržou jak u kůlny.'] },
+  { name: 'Profesor Brázda od Musea', sex: 'm', hat: 'bowler', coat: '#6a5a40', leg: '#4a4236', hatCol: '#2c2620', hair: '#8a8378', at: [752, 612], pitch: 1.1, lines: ['Kůň svatýho Václava stojí na třech nohách. Já po vernisáži taky.', 'V Museu maj velrybu. Vzal jsem tam tchyni, pro srovnání.', 'Historie se vopakuje. Studenti u zkoušky bohužel taky.'] }
 ];
 
 /* ============================== ZÁKAZNÍCI TAXÍKU ============================== */
 const RIDERS = [
-  { name: 'Rada Kolíček', sex: 'm', want: 'rychle', k: 1.3, hat: 'tophat', coat: '#23232a', leg: '#1c1c20', mous: 1, hair: '#6a645c', pitch: .9, hi: 'Rychle, prosím. Ministr v jedenáct usíná a já to potřebuju podepsat.' },
-  { name: 'Student Vrána', sex: 'm', want: 'jedno', k: .6, hat: 'cap', coat: '#6b6252', leg: '#3a3630', hair: '#3a2718', pitch: 1.25, hi: 'Mám jen tři koruny a vynikající známku z latiny.' },
-  { name: 'Obchodní cestující Šidlo', sex: 'm', want: 'rychle', k: 1.2, hat: 'bowler', coat: '#7a6a48', leg: '#4a4236', mous: 1, hair: '#2a1c12', pitch: 1.1, hi: 'Šlapejte na to. Prodal jsem mu vysavač a on nemá elektriku.' },
-  { name: 'Mistr Bublina, tubista', sex: 'm', want: 'klid', k: 1.2, hat: 'bowler', coat: '#2f3b2c', leg: '#26241f', mous: 1, hair: '#8a8378', pitch: .82, hi: 'Opatrně, ta tuba je starší než vy i já dohromady.' },
-  { name: 'Pan Novák s pytlem', sex: 'm', want: 'rychle', k: 1.8, hat: 'cap', coat: '#3a3a34', leg: '#22221f', hair: '#1c1410', pitch: .95, hi: 'Kdyby se někdo ptal, v tom pytli jsou brambory. I kdyby kýchly.' },
-  { name: 'Detektiv Mžourek', sex: 'm', want: 'jedno', k: 1.2, hat: 'fedora', coat: '#8a7a58', leg: '#3a3630', hair: '#3a2a1c', pitch: 1, hi: 'Sledujte ten vůz! Který? To zjistíme cestou.' },
+  { name: 'Rada Kolíček', sex: 'm', want: 'rychle', k: 1.3, hat: 'tophat', coat: '#23232a', leg: '#1c1c20', mous: 1, hair: '#6a645c', pitch: .9, hi: 'Rychle, prosím vás. Pan ministr v jedenáct usíná a já to potřebuju podepsat.' },
+  { name: 'Student Vrána', sex: 'm', want: 'jedno', k: .6, hat: 'cap', coat: '#6b6252', leg: '#3a3630', hair: '#3a2718', pitch: 1.25, hi: 'Mám jen tři koruny a jedničku z latiny.' },
+  { name: 'Obchodní cestující Šidlo', sex: 'm', want: 'rychle', k: 1.2, hat: 'bowler', coat: '#7a6a48', leg: '#4a4236', mous: 1, hair: '#2a1c12', pitch: 1.1, hi: 'Šlapejte na to, člověče. Prodal jsem mu vysavač a von nemá elektriku.' },
+  { name: 'Mistr Bublina, tubista', sex: 'm', want: 'klid', k: 1.2, hat: 'bowler', coat: '#2f3b2c', leg: '#26241f', mous: 1, hair: '#8a8378', pitch: .82, hi: 'Vopatrně, ta tuba je starší než vy a já dohromady.' },
+  { name: 'Pan Novák s pytlem', sex: 'm', want: 'rychle', k: 1.8, hat: 'cap', coat: '#3a3a34', leg: '#22221f', hair: '#1c1410', pitch: .95, hi: 'Kdyby se někdo ptal, v tom pytli jsou brambory. I kdyby kejchly.' },
+  { name: 'Detektiv Mžourek', sex: 'm', want: 'jedno', k: 1.2, hat: 'fedora', coat: '#8a7a58', leg: '#3a3630', hair: '#3a2a1c', pitch: 1, hi: 'Sledujte ten vůz! Kterej? To zjistíme cestou.' },
   { name: 'Lord Pudding', sex: 'm', want: 'klid', k: 1.7, hat: 'tophat', coat: '#4a2a2a', leg: '#5a5648', mous: 1, hair: '#b98a4a', pitch: 1.05, hi: 'Vy jezdíte vlevo! Konečně civilizovaná země.' },
-  { name: 'Paní Kyselá', sex: 'f', want: 'klid', k: 1.2, hat: 'cloche', coat: '#5a4a6a', leg: '#2c2824', hair: '#8a8378', pitch: .95, hi: 'Pomalu, prosím. Vezu v klobouku vajíčka.' },
-  { name: 'Slečna Jahodová z kabaretu', sex: 'f', want: 'rychle', k: 1.4, hat: 'cloche', coat: '#a83246', leg: '#2c2824', hair: '#c98a3a', pitch: 1.2, hi: 'Za deset minut zpívám. A ještě nevím co.' },
+  { name: 'Paní Kyselá', sex: 'f', want: 'klid', k: 1.2, hat: 'cloche', coat: '#5a4a6a', leg: '#2c2824', hair: '#8a8378', pitch: .95, hi: 'Pomalu, prosím vás. Vezu v klobouku vajíčka.' },
+  { name: 'Slečna Jahodová z kabaretu', sex: 'f', want: 'rychle', k: 1.4, hat: 'cloche', coat: '#a83246', leg: '#2c2824', hair: '#c98a3a', pitch: 1.2, hi: 'Za deset minut zpívám. A eště nevím co.' },
   { name: 'Babička Vondrušková', sex: 'f', want: 'klid', k: .9, hat: 'scarf', coat: '#4a4a3c', leg: '#33302c', hair: '#c9c4ba', pitch: .86, hi: 'Jeďte, jak umíte, chlapče. Modlit se budu sama.' },
-  { name: 'Nevěsta Liduška', sex: 'f', want: 'rychle', k: 1.5, hat: 'cloche', coat: '#efe9dc', leg: '#e6dcc4', hatCol: '#f6f1e6', hair: '#6a4326', pitch: 1.18, hi: 'Buď to stihneme, nebo si ho vezme sestra.' },
-  { name: 'Profesorka Závorková', sex: 'f', want: 'jedno', k: 1.1, hat: 'cloche', coat: '#2f4a56', leg: '#2c2824', hair: '#4a3a2a', pitch: 1.02, hi: 'Nejkratší spojnice dvou bodů je přímka. Tak se toho, prosím, držte.' }
+  { name: 'Nevěsta Liduška', sex: 'f', want: 'rychle', k: 1.5, hat: 'cloche', coat: '#efe9dc', leg: '#e6dcc4', hatCol: '#f6f1e6', hair: '#6a4326', pitch: 1.18, hi: 'Buď to stihnem, nebo si ho vezme sestra.' },
+  { name: 'Profesorka Závorková', sex: 'f', want: 'jedno', k: 1.1, hat: 'cloche', coat: '#2f4a56', leg: '#2c2824', hair: '#4a3a2a', pitch: 1.02, hi: 'Nejkratší cesta je přímka, mladý muži. Tak se jí račte držet.' }
 ];
 const RIDE_L = {
-  crash: ['Ježíšmarjá! Ten dům tu přece stojí odjakživa!', 'Tohle si odečtu z dýška.', 'Brzda je ta druhá, vašnosti!', 'Zdravím anděla strážného. Dneska má šichtu.', 'Počítám plomby. Jedna chybí.'],
-  fast: ['Zpomalte, nebo vystoupím. Klidně za jízdy.', 'Nikam nespěcháme. Umřít se dá i doma.', 'Můj žaludek jel jinou ulicí.'],
-  slow: ['Předjelo nás procesí.', 'Jestli to takhle půjde dál, dojdu pěšky i s autem.', 'Ta tramvaj stojí, a přesto nám ujíždí.'],
-  chat: ['Víte, že svatý Václav nikdy nedostal pokutu?', 'Dědeček tvrdil, že auta jsou jen móda.', 'Na Karlově mostě začalo moje manželství. Dodnes ho obcházím.', 'Praha je krásná. Škoda, že v ní bydlí tolik příbuzných.', 'Ta dlažba mi právě srovnala páteř. Doktor to zkoušel tři roky.'],
-  good: ['Znamenitě! Svatební kočár drncal víc. A manželství taky.', 'Tady máte. A kupte si něco hezkého, třeba tlumiče.', 'Vy nejste šofér, vy jste umělec. Jen lépe placený.', 'Takhle jezdit vlaky, lidi by i cestovali.'],
-  bad: ['Děkuji, příště půjdu kanálem.', 'Zbytek vám dám, až mě přestanou bolet zuby.', 'Jako jízda hrůza. Jako zážitek ještě horší.'],
-  out: ['Zastavte! Já tu radši zestárnu!', 'Dost! Dojdu po svých, dokud je mám!']
+  crash: ['Ježíšmarjá! Dyť ten barák tu stojí vodjakživa!', 'No tak tohle vám strhnu z dýška, milej pane.', 'Brzda je ta druhá, vašnosti!', 'Zdravím anděla strážnýho. Ten má dneska šichtu.', 'Počítám plomby. Jedna mi chybí.'],
+  fast: ['Zpomalte, nebo vystoupím. Klidně za jízdy.', 'Nikam nespěcháme, prosím vás. Umřít se dá i doma.', 'Můj žaludek jel jinou ulicí.'],
+  slow: ['Heleďte, předjelo nás procesí.', 'Jesli to takhle pude dál, dojdu pěšky i s autem.', 'Ta elektrika stojí, a stejně nám ujíždí.'],
+  chat: ['Víte, že svatej Václav nikdy nedostal pokutu?', 'Dědeček tvrdil, že automobily jsou jen móda.', 'Na Karlově mostě začalo mý manželství. Dodnes ho vobcházím.', 'Praha je krásná. Jen škoda, že v ní bydlí tolik příbuznejch.', 'Ta dlažba mi právě srovnala páteř. Doktor to zkoušel tři roky.'],
+  good: ['Znamenitě! Svatební kočár drncal víc. A manželství taky.', 'Tumáte. A kupte si něco hezkýho, třeba tlumiče.', 'Vy nejste šofér, vy jste umělec. Jen líp placenej.', 'Dyby takhle jezdily vlaky, lidi by i cestovali.'],
+  bad: ['Děkuju, příště pudu kanálem.', 'Zbytek vám dám, až mě přestanou bolet zuby.', 'Jako jízda hrůza. Jako zážitek eště horší.'],
+  out: ['Zastavte! Já tu radši zestárnu!', 'Dost! Dojdu po svejch, dokud je mám!']
 };
 const DEST = [
-  ['Orloj', 136, -166, 'K orloji, prosím.'], ['Karlův most', -338, -101, 'Ke Karlovu mostu.'], ['Rudolfinum', -236, -446, 'K Rudolfinu.'], ['Staronová synagoga', -4, -512, 'Do Josefova, ke staré synagoze.'],
-  ['Prašná brána', 604, -211, 'K Prašné bráně.'], ['Obecní dům', 694, -243, 'K Obecnímu domu.'], ['Můstek', 326, 138, 'Na Můstek.'], ['Lucerna', 424, 440, 'K Lucerně.'], ['Svatý Václav', 742, 606, 'Pod koně, ke svatému Václavovi.'],
-  ['Národní muzeum', 798, 648, 'K Národnímu muzeu.'], ['Národní divadlo', -384, 430, 'K Národnímu divadlu.'], ['Klárov', -640, -536, 'Na Klárov.'], ['Újezd', -1032, 440, 'Na Újezd.'], ['Malostranské náměstí', -1034, -352, 'Na Malostranské náměstí.'], ['Svatý Mikuláš na Malé Straně', -1186, -300, 'K Mikuláši na Malou Stranu.'], ['Nerudova ulice', -1400, -357, 'Nahoru do Nerudovky. A opatrně, klouže to.'], ['Zámecké schody', -1240, -419, 'K Zámeckým schodům. Na Hrad už dojdu.'], ['Valdštejnský palác', -994, -520, 'K Valdštejnskému paláci.'], ['Pražské Jezulátko', -1062, -60, 'K Jezulátku do Karmelitské.'], ['Lanovka na Petřín', -1046, 283, 'K lanovce na Petřín.'], ['Maltézské náměstí', -984, -95, 'Na Maltézské náměstí.'], ['Jindřišská věž', 738, 66, 'K Jindřišské věži.'],
-  ['Masarykovo nábřeží', -392, 190, 'Na Masarykovo nábřeží.'], ['Klementinum', -119, -196, 'Ke Klementinu.'], ['Betlémské náměstí', -130, 118, 'Na Betlémské náměstí.'], ['Pařížská', 43, -424, 'Do Pařížské. Tam, kde je draho.']
+  ['Orloj', 136, -166, 'Tak mě hezky zavezte k Vorloji, prosím.'], ['Karlův most', -338, -101, 'Prosil bych ke Karlovu mostu. Ale ne až na něj.'], ['Rudolfinum', -236, -446, 'K Rudolfinu, prosím. A pospěšte, už tam ladí.'], ['Staronová synagoga', -4, -512, 'Do Josefova, prosím, ke starý synagoze.'],
+  ['Prašná brána', 604, -211, 'Vezměte to k Prašný bráně, prosím vás.'], ['Obecní dům', 694, -243, 'K Vobecnímu domu, prosím. Maj tam dneska koláče.'], ['Můstek', 326, 138, 'Na Můstek, prosím. A nezapomeňte tam zastavit.'], ['Lucerna', 424, 440, 'K Lucerně, prosím vás. Jdeme do biografu.'], ['Svatý Václav', 742, 606, 'Pod koně, prosím, ke svatýmu Václavovi.'],
+  ['Národní muzeum', 798, 648, 'Tak nahoru k Národnímu muzeu, prosím.'], ['Národní divadlo', -384, 430, 'K Národnímu divadlu, prosím. Za chvíli tam zvoněj.'], ['Klárov', -640, -536, 'Hoďte mě na Klárov, prosím vás. Děkuju.'], ['Újezd', -1032, 440, 'Na Újezd, prosím. Čeká tam na mě teta.'], ['Malostranské náměstí', -1034, -352, 'Na Malostranský náměstí, a hezky pomalu, prosím.'], ['Svatý Mikuláš na Malé Straně', -1186, -300, 'Ke svatýmu Mikuláši na Malou Stranu, prosím.'], ['Nerudova ulice', -1400, -357, 'Nahoru do Nerudovky. A vopatrně, vono to klouže.'], ['Zámecké schody', -1240, -419, 'K Zámeckým schodům. Na Hrad už dojdu.'], ['Valdštejnský palác', -994, -520, 'K Valdštejnskýmu paláci, prosím vás. Ke vchodu.'], ['Pražské Jezulátko', -1062, -60, 'K Jezulátku do Karmelitský. Mám tam prosbu.'], ['Lanovka na Petřín', -1046, 283, 'K lanovce na Petřín, prosím. Pěšky už nemůžu.'], ['Maltézské náměstí', -984, -95, 'Na Maltézský náměstí, prosím vás. Je tam klid.'], ['Jindřišská věž', 738, 66, 'Prosím vás, zavezte mě k Jindřišský věži.'],
+  ['Masarykovo nábřeží', -392, 190, 'Na Masarykovo nábřeží, prosím. Hezky podél vody.'], ['Klementinum', -119, -196, 'Ke Klementinu, prosím. Musím vrátit knížku.'], ['Betlémské náměstí', -130, 118, 'Na Betlémský náměstí, prosím. Znáte to tam?'], ['Pařížská', 43, -424, 'Do Pařížský. Tam, kde je draho.']
 ];
 
 /* Trhy, povozy, dlaždiči a spol.: co kdo říká. 'm' muž, 'f' žena */
 const LIFE = {
-  trh: { m: ['Jablka! Sladká jako hřích a levnější!', 'Zelí, čerstvé zelí! Hlava jako hlava, a neodmlouvá!', 'Kapr živý! Tedy před chvílí.', 'Hrnce, džbány! Co spadne, to platíte!', 'Tři za korunu, dvě za korunu dvacet!', 'Berte, nebo to sním sám.', 'Váha je přesná. To jenom vy nesouhlasíte.'],
-    f: ['Okurky, nakládačky! Kyselejší než můj muž.', 'Kytičky pro slečny! Hřbitovní mám vzadu.', 'Vejce čerstvá! Slepice o nich ještě neví.', 'Nešahat, jen kupovat!', 'Brambory! Ty už něco zažily.', 'Petržel, mrkev, celer! A drby zadarmo.'] },
-  kupec: { m: ['Já se jen dívám. Kolik stojí dívat se zblízka?', 'Ta husa vypadá zdravěji než já.'], f: ['Tohle zelí pamatuje císaře pána!', 'Za korunu? To ji česal sám svatý Václav?', 'A slevu na hezké oči byste neměl?'] },
-  kolo: { m: ['Drobné do klobouku, velké do kapsy!', 'Hraju tak dlouho, dokud mi nezaplatíte, abych přestal.', 'Opici mi zabavili. Teď dělám za oba.'] },
-  dlazba: { m: ['Kočičí hlavy, chlapi! Jen tu kočku nikdo nedodal.', 'Do oběda tři kostky. Po obědě se uvidí.', 'Nejezděte mi po tom! Zrovna je to poprvé rovné!', 'Opřít se o lopatu, to chce roky praxe.'] },
-  parky: { m: ['Párky s hořčicí! Hořčice je čerstvá.', 'Rohlík v ceně, ubrousek si představte.', 'Kdo tlačí, jí poslední!'] },
-  fronta: { m: ['Stojím tu od rána. Už ani nevím na co.'], f: ['Ten pán přede mnou snědl čtyři. Pán za mnou bude smutný.'] },
-  koci: { m: ['Hyjé, Kubo! Ten smraďoch nás nepředjede!', 'Mám jednu koňskou sílu, ale poctivou!', 'Benzin? Můj jezdí na oves.', 'Kůň má přednost. A taky názor.'] },
-  kociZle: { m: ['Netrubte, splašíte mi Boženu!', 'Pozor na koně, vy benzinový kovboji!', 'Kůň vám to vrátí, jen co zjistí jak!'] },
-  drozka: { m: ['Drožka, vašnosti? Rychle ne, ale noblesně.', 'Taxíky! Za rok po nich pes neštěkne.'] },
-  deti: { f: ['Strejdo, svezte nás!', 'Hele, to je ale auťák!', 'Babo, máš ji!', 'Já budu taky šofér!'] },
-  holubi: { f: ['Jen zobejte, holoubci. Na sochy až potom.', 'Tenhle se jmenuje Alois. Tamten taky.'] }
+  trh: { m: ['Jablka! Sladký jak hřích a lacinější!', 'Zelí, čerstvý zelí! Hlava jak hlava, a neodmlouvá!', 'Kapr živej, čerstvej! Teda před chvílí byl.', 'Hrnce, džbánky! Co spadne, to platíte!', 'Tři za korunu, dvě za korunu dvacet!', 'Tak berte, nebo to sním sám.', 'Váha je přesná. To jen vy s ní nesouhlasíte.'],
+    f: ['Vokurky, nakládačky! Kyselejší než můj muž.', 'Kytičky pro slečny! Hřbitovní mám vzadu.', 'Vejce čerstvý! Slepice vo nich eště neví.', 'Prosím vás, nešahat na to, jen kupovat!', 'Brambory! Ty už něco zažily.', 'Petržel, mrkev, celer! A drby zadarmo.'] },
+  kupec: { m: ['Já jen koukám. Co stojí koukat zblízka?', 'Poslouchejte, ta husa vypadá zdravějc než já.'], f: ['Tohle zelí pamatuje císaře pána!', 'Za korunu? To ji česal sám svatej Václav?', 'A slevu na hezký voči byste neměl?'] },
+  kolo: { m: ['Drobný do klobouku, velký do kapsy!', 'Hraju tak dlouho, dokud mi nezaplatíte, abych přestal.', 'Vopici mi zabavili. Teď dělám za voba.'] },
+  dlazba: { m: ['Kočičí hlavy, chlapi! Jen tu kočku nám nikdo nedodal.', 'Do voběda tři kostky. A po vobědě se uvidí.', 'Nejezděte mi po tom! Dyť je to poprvý rovný!', 'Vopřít se vo lopatu, na to je třeba roky praxe.'] },
+  parky: { m: ['Párky s hořčicí! Hořčice je čerstvá.', 'Rohlík je v ceně, ubrousek si račte představit.', 'Netlačte se, panstvo! Kdo tlačí, ten jí poslední!'] },
+  fronta: { m: ['Stojím tu vod rána. Už ani nevím na co.'], f: ['Ten pán přede mnou sněd čtyry. Pán za mnou bude smutnej.'] },
+  koci: { m: ['Hyjé, Kubo! Ten smraďoch nás nepředjede!', 'Mám jednu koňskou sílu, ale poctivou!', 'Benzin? Kdepak, benzin. Můj jezdí na voves.', 'Kůň má přednost. A taky svůj názor.'] },
+  kociZle: { m: ['Netrubte, splašíte mi Boženu!', 'Pozor na koně, vy kovboji benzinová!', 'Von vám to kůň vrátí, jen co přijde na to jak!'] },
+  drozka: { m: ['Drožku, vašnosti? Rychle ne, ale nobl.', 'Taxíky! Za rok po nich pes neštěkne.'] },
+  deti: { f: ['Strejdo, strejdo, svezte nás kousek!', 'Jé, koukejte, to je ale auťák!', 'A máš ji! Teď máš babu ty!', 'Až budu velkej, budu taky šofér!'] },
+  holubi: { f: ['Jen zobejte, holoubci. Na sochy až potom.', 'Tenhle se menuje Alois. A tamten taky.'] }
 };
 
 /* Zvláštní jízdy a strážníci. Hlášky zákazníků existují v mužské i ženské verzi. */
 const SPEC_L = {
-  sleduj: { hi: 'Sledujte to auto! Vždycky jsem to chtěl říct.', close: 'Ne tak blízko, ať nás nevidí!', far: 'Ztrácíme ho! Přidejte, člověče!', ok: 'Tady zastavte. Je to moje tchyně. Já jen chci vědět, kam chodí hrát karty.', lost: 'Utekl. A s ním i vaše spropitné.' },
-  dort: { hi: 'Vezu svatební dort. Tři patra. Ani se nehněte!', crash: 'Dort! Teď má dvě patra!', crash2: 'To už není dort. To je krém.', ok: 'Dort celý, svatba taky! Tady máte něco navrch.', bad: 'Svatba bude. Dort ne.' },
-  okruh: { hi: 'Chci vidět celou Prahu. Mám na to půl hodiny.', next: 'Viděno, odškrtnuto. Jedeme dál!', next2: 'Krásné. Čekal jsem to větší. Dál!', ok: 'Výborně! Teď už můžu tvrdit, že Prahu znám.' }
+  sleduj: { hi: 'Sledujte ten vůz! Tohle si člověk přeje celej život.', close: 'Ne tak blízko, ať nás neviděj!', far: 'Ztrácíme ho! Tak přidejte, člověče!', ok: 'Tady zastavte. Je to moje tchyně. Já jen chci vědět, kam chodí mastit karty.', lost: 'Utek nám. A s ním i vaše dýško.' },
+  dort: { hi: 'Vezu svatební dort. Tři patra. Ani se nehněte!', crash: 'Ježíšmarjá, dort! Teď má jen dvě patra!', crash2: 'To už není dort. To je krém.', ok: 'Dort celej, svatba taky! Tumáte něco navrch.', bad: 'No co se dá dělat. Svatba bude. Dort ne.' },
+  okruh: { hi: 'Chci vidět celou Prahu. Mám na to půl hodiny.', next: 'Viděno, vodškrtnuto. Jedem dál!', next2: 'Krásný. Na pohlednici je to větší. Dál!', ok: 'Výborně! Teď už můžu tvrdit, že Prahu znám.' }
 };
-const COP_L = { fine: ['Pokuta! A to se ještě směju.', 'Pokuta! Můžete se odvolat. Ke mně.', 'Takhle jezdí v Praze jen dva lidé. Vy a ten, kterého hledáme.', 'Jezdíme vlevo, vašnosti. Ne skrz.'], idle: ['Jeďte, jeďte, nekoukejte!', 'Stát! Tedy ne vy. Vy ano.'] };
+const COP_L = { fine: ['Tak to bude pokuta! A to se eště směju.', 'Pokuta! Můžete se vodvolat. Ke mně.', 'Takhle jezděj v Praze jen dva lidi. Vy a ten, kterýho hledáme.', 'Jezdíme vlevo, vašnosti. Ne skrz.'], idle: ['Jeďte, jeďte, vážený! Tady není na co koukat.', 'Stát! Teda ne, vy ne. Ale vy tamhle jo.'] };
 
 /* Příběh Případ ukradené Smrtky, rozhlasové zprávy a prodavači. Klíč = kdo mluví (hlas), text = co říká. */
 const CAST = {
@@ -2225,83 +2225,83 @@ const CAST = {
   hanus: { name: 'Orlojník Hanuš Ciferník', sex: 'm', hat: 'cap', hatCol: '#2c2620', coat: '#4a4a3c', leg: '#33302c', mous: 1, hair: '#b9b4aa', h: 1 }
 };
 const STORY_L = {
-  uvod: ['rozhlas', 'Haló, haló, zde rozhlas Praha. Orloj na Staroměstské radnici se dnes zastavil. Radnice prosí občany, aby čekali.'],
-  b1: ['baron', 'Do Rudolfina, šofére. A netřeste s tou taškou. Ona totiž tiká.'],
-  b2: ['baron', 'Orloj je krásný stroj. Od dnešního rána o kousek lehčí.'],
-  b3: ['baron', 'Neohlížejte se. Kdo se ohlíží, ten potom vypovídá.'],
+  uvod: ['rozhlas', 'Haló, haló, zde rozhlas Praha. Orloj na Staroměstské radnici se dnes zastavil. Radnice žádá ctěné občanstvo, aby počkalo.'],
+  b1: ['baron', 'Do Rudolfina, příteli. A račte netřást s tou taškou. Ona totiž tiká.'],
+  b2: ['baron', 'Orloj je překrásný stroj. Od dnešního rána o kousek lehčí.'],
+  b3: ['baron', 'Neohlížejte se, drahoušku. Kdo se ohlíží, ten potom vypovídá.'],
   b4: ['baron', 'Děkuji. Nikdy jste mě neviděl. A pokud ano, byl jsem tlustší.'],
-  p1: ['pivonka', 'Stát! Z Orloje zmizela Smrtka a vy jste vezl zloděje! Jste zatčen, jen co vás dohoním!'],
-  p2: ['pivonka', 'Zastavte, jménem zákona! A taky jménem mé sestry, včera jela s vámi!'],
-  p3: ['pivonka', 'Je pryč. Napište do protokolu, že jsme ho nechali jet schválně.'],
-  l1: ['liza', 'Vy jste ten šofér! Líza Koubová, Večerní klep. Věřím, že jste nevinný. Máte na to moc obyčejný klobouk.'],
+  p1: ['pivonka', 'Stát! Z Vorloje zmizela Smrtka a vy jste vez zloděje! Jste zatčenej, jen co vás dohoním!'],
+  p2: ['pivonka', 'Zastavte, jménem zákona! A taky jménem mý sestry, včera jela s váma!'],
+  p3: ['pivonka', 'Je pryč. Napište do protokolu, že jsme ho nechali ujet schválně.'],
+  l1: ['liza', 'Tak vy jste ten šofér! Líza Koubová, Večerní klep. Já věřím, že jste nevinnej. Máte na to moc obyčejnej klobouk.'],
   l2: ['liza', 'Zloděj je baron Vatička. Krade Prahu po kouskách. Ručičku tady, andělíčka tam. Potřebuju důkaz.'],
-  l3: ['liza', 'Támhle nasedá! Jeďte za ním, ale nechte mu odstup. Baroni jsou plaší jako srny.'],
-  l4: ['liza', 'Moc blízko! Ještě ho pozvete na kávu.'],
-  l5: ['liza', 'Ztrácíme ho! Šlápněte na to, tohle je titulní strana!'],
-  l6: ['liza', 'Zastavil. Teď rychle fotku, než si urovná knír! Klávesa vé!'],
-  l7: ['liza', 'Mám ho i s taškou! Ten výraz půjde na první stranu.'],
-  l8: ['liza', 'Kam to nosí, ví jenom Franta Plyn. Závodí na Václaváku. A mluví jen s tím, kdo ho předjede.'],
-  f1: ['franta', 'Baronovo skladiště? Vím, kde je. Ale řeknu to jen tomu, kdo mě předjede. A to se ještě nestalo.'],
-  f2: ['franta', 'Připravit, pozor, a ruku z klaksonu! Teď!'],
-  f3: ['franta', 'Kruci! Poprvé v životě vidím cizí výfuk. Skladiště je na Kampě, u mlýna.'],
-  f4: ['franta', 'Tak zase příště. Pozdravuj svoji zpátečku!'],
-  k1: ['liza', 'Hlídač je v hospodě. Máme čas na dvě piva. Najděte všechno, co baron ukradl!'],
-  k2: ['liza', 'Ručička z Orloje! Proto mi včera ujela tramvaj.'],
-  k3: ['liza', 'Bruncvíkův meč! Celé Čechy ho hledají a on je za sudem.'],
-  k4: ['liza', 'Hvězda svatého Jana. Proto dneska v noci nesvítil.'],
-  k5: ['liza', 'Písmeno z Národního divadla! Zítra by hráli v Árodním.'],
+  l3: ['liza', 'Tamhle nasedá! Jeďte za ním, ale s odstupem. Baroni jsou plaší jako srny.'],
+  l4: ['liza', 'Moc blízko! Ještě ho pozvete na kafe.'],
+  l5: ['liza', 'Ztrácíme ho! Šlápněte na to, člověče, tohle je titulní strana!'],
+  l6: ['liza', 'Zastavil! Honem, račte fotografovat, než si urovná knír. Klávesa vé.'],
+  l7: ['liza', 'Mám ho i s taškou! Ten výraz pude na první stranu.'],
+  l8: ['liza', 'Kam to nosí, ví jen Franta Plyn. Závodí na Václaváku. A mluví jen s tím, kdo ho předjede.'],
+  f1: ['franta', 'Baronovo skladiště? Vím, kde je. Ale povím to jen tomu, kdo mě předjede. A to se eště nestalo.'],
+  f2: ['franta', 'Připravit, pozor, a ruce pryč vod klaksonu! Teď!'],
+  f3: ['franta', 'Krucinál! Poprvý v životě vidím cizí výfuk. Skladiště je na Kampě, u mlejna.'],
+  f4: ['franta', 'Tak zas příště, mladej. Pozdravuj zpátečku!'],
+  k1: ['liza', 'Hlídač je v hospodě. Máme čas na dvě piva. Najděte všecko, co baron ukrad!'],
+  k2: ['liza', 'Ručička z Orloje! No proto mi včera ujela elektrika.'],
+  k3: ['liza', 'Bruncvíkův meč! Celý Čechy ho hledaj, a on je za sudem.'],
+  k4: ['liza', 'Hvězda svatého Jana! Proto dneska v noci nesvítil.'],
+  k5: ['liza', 'Písmeno z Národního divadla! Zejtra by hráli v Árodním.'],
   k6: ['liza', 'Smrtka tu není! Vatička ji prodává Američanovi. I s celým Karlovým mostem!'],
-  k7: ['liza', 'Hlídač dopil. Musíme to zkusit znovu.'],
+  k7: ['liza', 'Hlídač dopil. Musíme to zkusit znova.'],
   h1: ['hopkins', 'Halo! Já koupit most. Velmi starý, velmi levný! Vy jet pomalu, já nést smlouva.'],
   h2: ['hopkins', 'V Texasu máme mosty větší. Ale bez svatých.'],
   h3: ['hopkins', 'Vy znát pan baron? On velmi poctivý. Prodat mi i ta řeka.'],
   h4: ['hopkins', 'Pomalu! Já mít v kapsa padesát tisíc a vejce!'],
   h5: ['hopkins', 'Tamhle je baron! Proč on utíkat? Já mu ještě nezaplatit!'],
-  b5: ['baron', 'Most není na prodej? To jsem netušil! Šofér, rychle pryč!'],
-  l9: ['liza', 'Za ním! Vražte do něj, dokud má karoserii! Účet pošlete redakci!'],
-  l10: ['liza', 'Ještě jednou! Už mu upadl blatník!'],
-  b6: ['baron', 'Dost! Vzdávám se! Víte vy vůbec, kolik stál ten lak?'],
-  p4: ['pivonka', 'Výborně, šofére. Od začátku jsem věděl, že jste nevinný. Jen jsem vám to zapomněl říct.'],
-  p5: ['pivonka', 'Tady je Smrtka. Odvezte ji k Orloji, než odbije dvanáct. Jinak bude v Praze pořád půl.'],
-  o1: ['hanus', 'Smrtka je zpátky! Zlatíčko moje. Teď může zase v klidu odbíjet. Nám všem.'],
-  l11: ['liza', 'Šofér zachránil čas! To bude titulek. A baronovo auto si nechte, on teď pojede zeleným antonem.'],
-  l12: ['liza', 'Kdybyste neměl co dělat, z Kampy se prý od včerejška ztrácí řeka.'],
-  neuspech: ['liza', 'To nevadí. Zkusíme to znovu a budeme tvrdit, že to byl plán.']
+  b5: ['baron', 'Že most není na prodej? To jsem netušil! Šofére, rychle pryč!'],
+  l9: ['liza', 'Za ním! Vražte do něj, dokud má karoserii! Účet pošlete redakci.'],
+  l10: ['liza', 'Ještě jednou! Už mu upad blatník!'],
+  b6: ['baron', 'Dost! Vzdávám se! Máte vy vůbec ponětí, co stál ten lak?'],
+  p4: ['pivonka', 'Výborně, šofére. Já vod začátku věděl, že jste nevinnej. Jen jsem vám to zapomněl říct.'],
+  p5: ['pivonka', 'Tady je Smrtka. Vodvezte ji k Vorloji, než vodbije dvanáct. Jinak bude v Praze pořád půl.'],
+  o1: ['hanus', 'Smrtka je zpátky! Zlatíčko moje. Teď může zas v klidu vodbíjet. Nám všem.'],
+  l11: ['liza', 'Šofér zachránil čas! No to bude titulek. A baronovo auto si nechte, on teď pojede zeleným antonem.'],
+  l12: ['liza', 'Kdybyste neměl co dělat, z Kampy se prej od včerejška ztrácí řeka.'],
+  neuspech: ['liza', 'Ale co, nevadí. Zkusíme to znova a budeme tvrdit, že to byl plán.']
 };
-const NEWS_L = ['Haló, haló, zde rozhlas Praha. Přehled zpráv. Vltava teče správným směrem.', 'Magistrát oznamuje, že dlažba na Malé Straně je v pořádku. Nerovný je kopec.', 'Na Karlově mostě byl nalezen klobouk. Majitel ať se přihlásí i s hlavou.', 'Elektrické dráhy žádají cestující, aby nevyskakovali za jízdy. Alespoň ne všichni najednou.', 'Počasí. Zítra bude venku.', 'Lanovka na Petřín jede. Dolů také, a rychleji.', 'Strážníci hledají muže, který jel vpravo. Prý to byl Berlíňan.', 'Kursy. Dolar, libra a pražský párek zůstávají beze změny.', 'V Obecním domě se koná přednáška o mlčení. Začátek v osm, nebudete rušit.', 'Zoologická zahrada děkuje za nového osla. Úřad ho postrádá.', 'Národní divadlo hledá tenora. Naposledy byl viděn v bufetu.', 'Tím zprávy končí. Kdo nerozuměl, ať otočí knoflíkem.'];
+const NEWS_L = ['Haló, haló, zde rozhlas Praha. Přehled zpráv. Vltava teče správným směrem.', 'Magistrát oznamuje, že dlažba na Malé Straně je v pořádku. Nerovný je kopec.', 'Na Karlově mostě byl nalezen klobouk. Majitel ať se přihlásí i s hlavou.', 'Elektrické dráhy žádají cestující, aby nevyskakovali za jízdy. Alespoň ne všichni najednou.', 'A nyní počasí. Zítra bude venku.', 'Lanovka na Petřín jede. Dolů také, a rychleji.', 'Strážníci hledají muže, který jel vpravo. Prý to byl Berlíňan.', 'Kursy. Dolar, libra a pražský párek zůstávají beze změny.', 'V Obecním domě se koná přednáška o mlčení. Začátek v osm. Neračte rušit.', 'Zoologická zahrada děkuje za nového osla. Úřad ho postrádá.', 'Národní divadlo hledá tenora. Naposledy byl viděn v bufetu.', 'Tím zprávy končí. Kdo nerozuměl, nechť otočí knoflíkem.'];
 const SHOP_L = {
-  auta: ['prodavac', 'Auta jako nová! Tedy některá. Tedy to jedno.'], autaK: ['prodavac', 'Blahopřeju! Záruka platí až k vratům.'],
-  krejci: ['krejci', 'Račte dál, vašnosti. Z vás uděláme člověka. Bude to práce.'], krejciK: ['krejci', 'Sedí jako ulité. Hlavně nedýchat.'],
-  domy: ['makler', 'Dům v Praze je sázka na jistotu. Zdražuje, i když spíte. I když v něm zrovna prší.'], domyK: ['makler', 'Klíče jsou vaše, nájemníci také. Prosím nevracet.'], najem: ['makler', 'Nájem v pořádku. Jeden zaplatil husou.'],
-  hospoda: ['hostinsky', 'Co to bude? Pivo, nebo dvě piva?'], hospodaK: ['hostinsky', 'Na zdraví! A auto nechte spát.'], runda: ['hostinsky', 'Pan šofér platí všem! Honzo, tak se už probuď!'],
-  skor: ['skorapkar', 'Kde je kulička? Kdo hádá, nezlobí! Kdo zlobí, nehádá!'], skorA: ['skorapkar', 'Trefa! To se mi ještě nestalo. Tedy dneska.'], skorB: ['skorapkar', 'Vedle! Kulička je potvora, já za ni nemůžu.'],
+  auta: ['prodavac', 'Auta jako nový! Teda některý. Teda to jedno.'], autaK: ['prodavac', 'Blahopřeju! Záruka platí až k vratům.'],
+  krejci: ['krejci', 'Račte dál, vašnosti. Z vás uděláme člověka. Bude to fuška.'], krejciK: ['krejci', 'Sedí jak ulitý. Hlavně nedejchat.'],
+  domy: ['makler', 'Dům v Praze je sázka na jistotu, vážený pane. Zdražuje, i když spíte. I když do něj zrovna prší.'], domyK: ['makler', 'Klíče jsou vaše, nájemníci také. Prosím nevracet.'], najem: ['makler', 'Nájem v pořádku. Jeden zaplatil husou.'],
+  hospoda: ['hostinsky', 'Copak to bude? Pivo, nebo dvě piva?'], hospodaK: ['hostinsky', 'Tak na zdraví! A auto nechte spát.'], runda: ['hostinsky', 'Pan šofér platí všem! Honzo, tak se už vzbuď!'],
+  skor: ['skorapkar', 'Kdepak je kulička? Kdo hádá, nezlobí! Kdo zlobí, nehádá!'], skorA: ['skorapkar', 'Trefa! To se mi eště nestalo. Teda dneska.'], skorB: ['skorapkar', 'Vedle! Kulička je potvora, já za ni nemůžu.'],
   malo: ['prodavac', 'Na dluh nedávám. Naposled jsem dal, a už ho neznám.'], dar: ['hanus', 'Praha děkuje, vašnosti. A já taky.']
 };
 const ACT_L = {
-  zlodej: { f: ['Chyťte zloděje! Má mou kabelku!', 'Pomoc! Ten chlap mi ukradl klobouk i s perem!'], m: ['Držte ho! Ukradl mi hodinky, i když nešly!'] },
-  dik: { f: ['Moje kabelka! A všech čtrnáct haléřů! Vy jste zlatý.'], m: ['Děkuju! Tady máte. Hodinky si nechám, já na ně čekal.'] },
-  lapka: { m: ['Dobře, dobře, už stojím! Stejně mi upadla podrážka.', 'Já ji jen nesl vyvětrat!'] },
-  hon: { m: ['Zastavte! Došel nám benzin i trpělivost!', 'Tady policie! Jeďte doleva a potom do vězení!', 'Já si vás zapamatoval! Máte čtyři kola!'] },
-  chyt: { m: ['A máme vás! Zaplatíte pokutu a taky náš benzin.'] },
+  zlodej: { f: ['Chyťte ho, zloděje! Má mou kabelku!', 'Pomoc! Ten chlap mi štípnul klobouk i s perem!'], m: ['Držte ho! Štípnul mi hodinky, a to ani nešly!'] },
+  dik: { f: ['Moje kabelka! A všech čtrnáct haléřů! Vy jste zlatej.'], m: ['Děkuju pěkně! Tumáte. Hodinky si nechám, já na ně čekal.'] },
+  lapka: { m: ['No dobře, dobře, už stojím! Stejně mi upadla podrážka.', 'Ale prosím vás, dyť já ji nes jen vyvětrat!'] },
+  hon: { m: ['Zastavte! Došel nám benzin i trpělivost!', 'Tady policie! Jeďte doleva a potom rovnou do basy!', 'Já si vás zapamatoval! Máte čtyry kola!'] },
+  chyt: { m: ['A máme vás! Zaplatíte pokutu a k tomu náš benzin.'] },
   pruvod: { m: ['Vlevo, vpravo, vlevo! Karle, ta druhá vlevo!'] }
 };
 
 /* Hospoda, volnočasové hry a vedlejší úkoly. Klíč = hlas, text = co říká. */
 const SIDE_L = {
-  skyt: ['hrdina', 'Škyt!'], op1: ['hrdina', 'Kdo mi hýbe s tou Prahou?'], op2: ['hrdina', 'Tahle ulice tu včera nebyla.'], op3: ['hrdina', 'Dvě radnice, dva orloje. A na obou je jiný čas.'], op4: ['hrdina', 'Já nejsem opilý. To jen ta dlažba jde proti mně.'], op5: ['hrdina', 'Domů je to rovně. Jen nevím, které rovně.'], op6: ['hrdina', 'Ó, dal bych si pivko.'], op7: ['hrdina', 'Už mám žízeň.'], op8: ['hrdina', 'Z toho řízení člověku hodně vyschne.'], op9: ['hrdina', 'A pojď mi další pivko.'], rano: ['hrdina', 'Kde to jsem? A čí je to klobouk?'],
-  koul: ['hostinsky', 'Všech devět! To tu nebylo od císaře pána!'], vedle: ['hostinsky', 'Ta byla do okna. Okno je za dvacku.'], oko: ['hostinsky', 'Oko bere! Kdo má jedenadvacet, ten má pravdu.'], okoA: ['hostinsky', 'Vyhrál. Asi se karty spletly.'], okoB: ['hostinsky', 'Bank bere. Bank má doma pět dětí.'], slivA: ['hostinsky', 'Slivovice od strejdy. Strejda už nevidí, ale vaří dál.'], utop: ['hostinsky', 'Utopenec. Ten se utopil pro dobrou věc.'],
-  strel: ['strelnice', 'Pojďte si střelit! Kdo trefí Smrtku, dostane hodinu navíc!'], strelA: ['strelnice', 'To je ruka! Vyberte si cenu. Medvěda ne, ten je můj.'], strelB: ['strelnice', 'Kachna žije. Kachna děkuje.'],
-  ryba: ['rybar', 'Ticho. Ryby spí. A ta velká už dvacet let.'], rybaA: ['rybar', 'No vida! Letos první, co není bota.'], rybaB: ['rybar', 'Utekla. Šla to říct ostatním.'], sumec: ['rybar', 'To je Otík! Sumec Otík! Pusťte ho, má rodinu!'],
-  lod: ['lodnik', 'Lodička je půjčená, nepotopená. Tak ať to zůstane.'], lodA: ['lodnik', 'Projel jste všechno! Ode dneška vám budou labutě říkat pane.'],
-  flas: ['stamgast', 'Točte klikou jako hodinky. Jen ne jako ty na Staromáku.'], flasA: ['stamgast', 'Krásné! Plakal i strážník. Ten tedy kvůli botám.'], flasB: ['stamgast', 'To byl valčík, nebo se rozbila tramvaj?'],
-  k1: ['klobouk', 'Chyťte ho! Uletěl mi klobouk! Je v něm moje jméno a večeře!'], k2: ['klobouk', 'Můj klobouk! A řízek pořád teplý. Tady máte, a kousněte si.'], k3: ['klobouk', 'Tak je pryč. Aspoň mi začnou růst vlasy.'],
-  p1: ['pani', 'Neviděl jste Punťu? Je malý, hnědý a neposlouchá. Jako můj muž, jenže Punťa mi chybí.'], p2: ['pani', 'Punťo! Ty jeden lumpe! Děkuju vám. Muže už hledat nemusíte.'], haf: ['pani', 'Volejte na něj Punťo a hlavně neběhejte, on se lekne.'],
-  d1: ['student', 'Prosím vás, předejte ten dopis slečně Boženě na Malé Straně. Já bych cestou zbaběle zemřel.'], d2: ['bozena', 'Od Karla? Tři strany a ani jedna čárka. Řekněte mu, že ano. Ale s čárkami.'], d3: ['student', 'Řekla ano? Ano! A s čárkami? To mě čeká těžké manželství.'],
-  s1: ['stamgast', 'Chlapče, za mých časů se dala tři piva ve třech hospodách. A všechno po svých. Dnešní mládež? Limonáda!'], s2: ['stamgast', 'Tři hospody a ještě stojí! Skoro. Klobouk dolů, pokud ho najdete.'], s3: ['stamgast', 'Vystřízlivěl. Ostuda. Zítra to zkusíme znovu.'],
-  b1: ['babicka', 'Mladý muži, já už do schodů nemůžu. Vyfoťte mi tři kostely, ať vím, že tam ještě jsou.'], b2: ['babicka', 'Stojí! Všechny stojí! A ten pán na fotce, to je svatý, nebo elektrikář?'],
-  f1: ['stamgast', 'Praštil jsem se do ruky, a flašinet se sám netočí. Zahrajte za mě, půl výdělku je vaše. Ta menší.']
+  skyt: ['hrdina', 'Škyt! Pardon. To nebylo vode mě.'], op1: ['hrdina', 'Hergot, kdo mi hejbe s tou Prahou?'], op2: ['hrdina', 'Heleďme, tahle ulice tu včera nebyla.'], op3: ['hrdina', 'Dvě radnice, dvoje hodiny. A každý jdou jinak. No, jako u nás doma.'], op4: ['hrdina', 'No co, já nejsem vopilej. To jen ta dlažba jde proti mně.'], op5: ['hrdina', 'Domů je to rovně. Jen nevím, který rovně.'], op6: ['hrdina', 'Ó, dal bych si pivko.'], op7: ['hrdina', 'Už mám žízeň.'], op8: ['hrdina', 'Z toho řízení člověku hodně vyschne.'], op9: ['hrdina', 'A pojď mi další pivko.'], rano: ['hrdina', 'Kde to jsem, prosím vás? A čí je to klobouk?'],
+  koul: ['hostinsky', 'Všech devět! To tu nebylo vod císaře pána!'], vedle: ['hostinsky', 'Ta byla do vokna. A vokno je za dvacku.'], oko: ['hostinsky', 'Voko bere! Kdo má jedenadvacet, ten má pravdu.'], okoA: ['hostinsky', 'Vyhrál. Nejspíš se karty spletly.'], okoB: ['hostinsky', 'Bank bere. Bank má doma pět dětí.'], slivA: ['hostinsky', 'Slivovice vod strejdy. Strejda už nevidí, ale pálí dál.'], utop: ['hostinsky', 'Utopenec, prosím. Ten se utopil pro dobrou věc.'],
+  strel: ['strelnice', 'Poďte si střelit! Kdo trefí Smrtku, dostane hodinu navíc!'], strelA: ['strelnice', 'Panečku, to je ruka! Vyberte si cenu. Medvěda ne, ten je můj.'], strelB: ['strelnice', 'Vedle! Kachna žije. Kachna děkuje.'],
+  ryba: ['rybar', 'Ticho. Ryby spěj. A ta velká už dvacet let.'], rybaA: ['rybar', 'No vida! Letos první, co není bota.'], rybaB: ['rybar', 'Utekla. Šla to říct vostatním.'], sumec: ['rybar', 'To je Votík! Sumec Votík! Pusťte ho, má rodinu!'],
+  lod: ['lodnik', 'Lodička je pučená, a ne potopená. Tak ať to tak zůstane.'], lodA: ['lodnik', 'Projel jste všecko! Vode dneška vám budou labutě říkat pane.'],
+  flas: ['stamgast', 'Točte klikou jak u hodinek. Jen ne jako u těch na Staromáku.'], flasA: ['stamgast', 'Krásný! Brečel i strážník. Ten teda kvůli botám.'], flasB: ['stamgast', 'To byl valčík, nebo se rozbila elektrika?'],
+  k1: ['klobouk', 'Chyťte ho! Ulít mi klobouk! Je v něm mý jméno a večeře!'], k2: ['klobouk', 'Můj klobouk! A řízek pořád teplej. Tumáte, kousněte si.'], k3: ['klobouk', 'Tak je pryč. Aspoň mi začnou růst vlasy.'],
+  p1: ['pani', 'Neviděl jste Punťu? Je malej, hnědej a neposlouchá. Jako můj muž, jenže Punťa mi chybí.'], p2: ['pani', 'Punťo! Ty jeden lumpe! Děkuju vám. Muže už hledat nemusíte.'], haf: ['pani', 'Volejte na něj Punťo, a hlavně neběhejte, von se lekne.'],
+  d1: ['student', 'Prosím vás, předejte ten dopis slečně Boženě na Malý Straně. Já bych cestou zbaběle zemřel.'], d2: ['bozena', 'Vod Karla? Tři strany, a ani jedna čárka. Vyřiďte mu, že ano. Ale s čárkama.'], d3: ['student', 'Řekla ano? Ano! A s čárkami? To mě čeká těžký manželství.'],
+  s1: ['stamgast', 'Chlapče, za mejch časů se dala tři piva ve třech hospodách. A všude po svejch. Dnešní mládež? Limonáda!'], s2: ['stamgast', 'Tři hospody, a eště stojí! No, skoro. Klobouk dolů, jesli ho najdete.'], s3: ['stamgast', 'Vystřízlivěl. Hanba. Zejtra to zkusíme znova.'],
+  b1: ['babicka', 'Mladej pane, já už do schodů nemůžu. Vyfoťte mi tři kostely, ať vím, že tam eště jsou.'], b2: ['babicka', 'Stojej! Všecky stojej! A ten pán na fotografii, to je svatej, nebo elektrikář?'],
+  f1: ['stamgast', 'Praštil jsem se do ruky a flašinet se sám netočí. Zahrajte za mě, půl výdělku je vaše. Ta menší.']
 };
-const DRUNK_L = { m: ['Pane, vy jdete jako esíčko!', 'Hospoda je na druhou stranu, pane. Tam už jste byl.', 'Držte se zdi. Ta za to nemůže.'], f: ['Fuj, vy jste cítit jako celý Smíchov!', 'Ježíšmarjá, pane, dům je tamhle!', 'Dejte si kafe. Nejlíp dvě vany.'] };
+const DRUNK_L = { m: ['Panáčku, vy jdete jak esíčko!', 'Hospoda je na druhou stranu, panáčku. Tam už jste byl.', 'Držte se tý zdi, panáčku. Ta za to nemůže.'], f: ['Fuj, dyť vy jste cítit jak celej Smíchov!', 'Ježíšmarjá, pane, dyť ten barák je tamhle!', 'Dejte si kafe. A radši rovnou vanu.'] };
 
 /* Vojta Kudrna, lidé kolem něj, vnitřky a nové činnosti. Klíč = hlas, text = co říká. */
 Object.assign(CAST, {
@@ -2313,97 +2313,97 @@ Object.assign(CAST, {
   zastavnik: { name: 'Hluchý hodinář Tikal', sex: 'm', hat: 'bowler', hatCol: '#241f1c', coat: '#3a3f3a', leg: '#26241f', hair: '#b9b4aa', mous: 1, h: .95 }
 });
 const HERO_L = {
-  g1: ['liza', 'Baron si najal domek ve Zlaté uličce. Číslo dvaadvacet. A každou noc tam něco tiká.'],
+  g1: ['liza', 'Baron si najal domek ve Zlatý uličce. Číslo dvaadvacet. A každou noc tam něco tiká.'],
   g2: ['vojta', 'Na Hrad se v noci nesmí. Bydlí tam pan prezident.'],
-  g3: ['liza', 'Proto půjdete potichu. Lucerna svítí jenom dopředu, tak se držte za zády.'],
-  g4: ['straz', 'Slyšel jsem kroky. Buď kočka, nebo ministr.'],
-  g5: ['straz', 'Zase ta kočka. Už potřetí.'],
-  g6: ['straz', 'Stůj! Kdo tam? Heslo!'],
-  g7: ['vojta', 'Heslo? Pivo?'],
+  g3: ['liza', 'Proto pudete potichu. Lucerna svítí jen dopředu, tak se držte za zády.'],
+  g4: ['straz', 'Slyšel jsem kroky. Buď kočka, nebo pan ministr.'],
+  g5: ['straz', 'Ále, zas ta kočka. Dneska už potřetí.'],
+  g6: ['straz', 'Stůj! Kdo je tam? A řekněte mi heslo!'],
+  g7: ['vojta', 'Heslo? No, já nevím. Snad pivo?'],
   g8: ['baron', 'Tak co, kostro moje? Ještě natočit klíčem, a každé poledne v Praze bude moje!'],
-  g9: ['vojta', 'Dobrý večer, barone. Máte pod oknem šlápotu a na stole Smrtku.'],
-  g10: ['baron', 'Taxikář! Zase ten taxikář! Smrtko, jdeme, a hlavně tiše!'],
-  g11: ['vojta', 'Smrtka je pryč. Ale klíč od Orloje si zapomněl v zámku.'],
-  g12: ['straz', 'Stát! Jménem republiky, stát! A nešlapat na trávník!'],
-  g13: ['liza', 'Vy máte klíč! A za patami půlku hradní stráže. Baron ujel na Národní, jeďte tam!'],
-  g14: ['straz', 'Zrovna tu byl! Takový drzý, v klobouku.'],
-  i1: ['vojta', 'Tak tohle je Praha. Tři patra po schodech, jedno okno a žádná záruka.'],
-  i2: ['vojta', 'Strýc Alois mi nechal auto a dluh. Auto aspoň jezdí.'],
-  z1: ['zemanka', 'Pane Kudrna! Nájem! A boty nechte za dveřmi, ten smrad nájem neplatí!'],
+  g9: ['vojta', 'Dobrej večer, barone. Máte pod voknem šlápotu a na stole Smrtku.'],
+  g10: ['baron', 'Drožkář! Zase ten drožkář! Smrtko, jdeme, a hlavně tiše!'],
+  g11: ['vojta', 'Smrtka je pryč. Ale klíč vod Vorloje si zapomněl v zámku.'],
+  g12: ['straz', 'Stát! Jménem republiky! A nešlapat na trávník!'],
+  g13: ['liza', 'Vy máte klíč! A v patách půlku hradní stráže. Baron ujel na Národní, jeďte tam!'],
+  g14: ['straz', 'Zrovna tu byl! Takovej drzej, v klobouku.'],
+  i1: ['vojta', 'Tak tohle je Praha. Tři patra po schodech, jedno vokno a žádná záruka.'],
+  i2: ['vojta', 'Strejc Alois mi nechal auto a dluh. No, auto aspoň jezdí.'],
+  z1: ['zemanka', 'Pane Kudrna, nájem! A boty nechte za dveřma, ten smrad mi nájem neplatí.'],
   i3: ['vojta', 'Hned to bude, paní Zemanová. Jen co si něco vydělám.'],
-  z2: ['zemanka', 'U Rozlitého džbánu shánějí výčepního. Na jeden večer. Toho minulého odnesli.'],
-  v1: ['hostinsky', 'Ty jsi ten nový? Host zvedne ruku, ty mu neseš, co chce. Nic těžkého. Tedy ten tác ano.'],
-  v2: ['hostinsky', 'Konec směny! Vylil jsi jen půlku. Na prvně slušný výkon.'],
-  v3: ['hostinsky', 'Tak znovu, chlapče. Ti lidé přišli pít, ne čekat.'],
-  r1: ['rvac', 'Hele, venkovan! Kdo ti dal ten klobouk? Dědeček, nebo strašák do zelí?'],
-  r2: ['vojta', 'Ten klobouk je po strýci. A teď poletí ten tvůj.'],
+  z2: ['zemanka', 'U Rozlitýho džbánu sháněj výčepního. Na jeden večer. Toho minulýho vodnesli.'],
+  v1: ['hostinsky', 'Tak ty jsi ten novej? Host zvedne ruku a ty mu neseš, co chce. Nic těžkýho. Teda ten tác jo.'],
+  v2: ['hostinsky', 'Padla! Vylils jen půlku. Na prvně slušnej výkon.'],
+  v3: ['hostinsky', 'Tak znova, chlapče. Ty lidi přišli pít, a ne čekat.'],
+  r1: ['rvac', 'Heleďme, venkovan! Kdo ti dal ten klobouk? Dědeček, nebo strašák ze zelí?'],
+  r2: ['vojta', 'Ten klobouk mám po strejcovi. A teď poletí ten tvůj.'],
   r3: ['hostinsky', 'Klobouky dolů, pánové! Židle platí ten, kdo prohraje!'],
-  r4: ['hostinsky', 'Nevídané! Samé klobouky na zemi a ani jedna židle! Tady máš, chlapče.'],
+  r4: ['hostinsky', 'Nevídaný! Samý klobouky na zemi, a ani jedna židle! Tumáš, chlapče.'],
   r5: ['rvac', 'Můj klobouk! Bez něj mi táhne na rozum!'],
-  r6: ['hostinsky', 'Ven! Až ti naroste nový klobouk, přijď zas.'],
-  r7: ['rvac', 'Pod kloboukem mám ještě čepici! S tím nepočítal, co?'],
-  k1: ['vojta', 'Třicet korun a klobouk na hlavě. To by mohl být dobrý den.'],
-  hb: ['vojta', 'Tikající taška. Jestli to byl budík, tak jsem kapr.'],
-  hp: ['vojta', 'Já? Komplic? Já sotva nosím nákup!'],
-  hl: ['vojta', 'Já chtěl jen splatit auto, slečno. Dobrá. Kde toho barona najdeme?'],
-  hf: ['vojta', 'Strýčku, viděl jsi to? Libuše ještě není na odpis.'],
-  hk: ['vojta', 'Karlův most se prodávat nesmí. Na něm jsem se ztratil hned první den.'],
-  hh: ['vojta', 'Vejce to přežila. Já skoro ne.'],
-  hz: ['vojta', 'To máte za Orloj. A za ten blatník.'],
-  ho: ['vojta', 'Maminko, to mi neuvěříš. Zachránil jsem poledne.'],
-  s1: ['liza', 'Támhle jde! Jděte za ním a nechte mu odstup. Když se otočí, schovejte se za noviny. Vyšly dneska.'],
+  r6: ['hostinsky', 'Ven! Až ti naroste novej klobouk, přijď zas.'],
+  r7: ['rvac', 'Pod kloboukem mám eště čepici! S tím jsi nepočítal, co?'],
+  k1: ['vojta', 'Třicet korun a klobouk na hlavě. To by moh bejt dobrej den.'],
+  hb: ['vojta', 'Tikající taška. Jesli to byl budík, tak já jsem kapr.'],
+  hp: ['vojta', 'Já? Komplic? Dyť já sotva unesu nákup!'],
+  hl: ['vojta', 'Já chtěl jen splatit auto, slečno. No dobrá. Kde toho barona najdem?'],
+  hf: ['vojta', 'Strejčku, viděls to? Libuše eště není na odpis.'],
+  hk: ['vojta', 'Karlův most se prodávat nesmí. Dyť jsem se na něm hned první den ztratil.'],
+  hh: ['vojta', 'Vejce to přežily. Já skoro ne.'],
+  hz: ['vojta', 'To máte za Vorloj. A za ten blatník.'],
+  ho: ['vojta', 'Maminko, to mi neuvěříte. Zachránil jsem poledne.'],
+  s1: ['liza', 'Tamhle jde! Jděte za ním, a pěkně s odstupem. Když se otočí, schovejte se za noviny. Vyšly dneska.'],
   s2: ['liza', 'Ztrácíme ho! Přidejte do kroku, tohle je titulní strana!'],
-  s3: ['liza', 'Zastavil. Teď rychle fotku, než si urovná knír!'],
+  s3: ['liza', 'Zastavil! Honem, račte fotografovat, než si urovná knír.'],
   s4: ['baron', 'Zvláštní. Ten pán čte noviny za chůze. A vzhůru nohama.'],
   m1: ['mzourek', 'Sledovat, zapisovat, nekýchat. Noviny dostanete, čtení nechte na jindy.'],
-  m2: ['mzourek', 'Výborně. Manžel chodí na šachy. Manželka bude zklamaná, doufala v horší.'],
+  m2: ['mzourek', 'Výborně. Pan manžel chodí na šachy. Paní bude zklamaná, doufala v horší.'],
   m3: ['mzourek', 'Viděl vás. Noviny se nedrží vzhůru nohama, mladý muži.'],
-  m4: ['mzourek', 'Ztratil jste ho? V pořádku. Já jsem ztratil i kancelář.'],
-  t1: ['zastavnik', 'Strýc Alois podepsal na dva tisíce. Podpis má krásný, zbytek horší.'],
-  t2: ['zastavnik', 'Další splátka! Já vám skoro začínám věřit.'],
-  t3: ['zastavnik', 'Splaceno. Tady máte papíry. Libuše je vaše a já jdu brečet.'],
-  d0: ['vojta', 'Zase o kousek míň. Ještě pár jízd a Libuše je celá moje. I s tou rzí.'],
-  d1: ['vojta', 'Tak a je to, strýčku. Libuše je naše.'],
+  m4: ['mzourek', 'Ztratil jste ho? To nevadí. Já ztratil i kancelář.'],
+  t1: ['zastavnik', 'Strejc Alois podepsal na dva tisíce. Podpis má krásnej, zbytek horší.'],
+  t2: ['zastavnik', 'Další splátka! Já vám snad začnu věřit.'],
+  t3: ['zastavnik', 'Splaceno. Tady máte papíry. Libuše je vaše, a já jdu brečet.'],
+  d0: ['vojta', 'Zas vo kousek míň. Eště pár jízd a Libuše je celá moje. I s tou rzí.'],
+  d1: ['vojta', 'Tak a je to, strejčku. Libuše je naše.'],
   e1: ['anezka', 'Vojto! Vojto! Já jsem tady! Ne, tamten ne, já!'],
-  e2: ['anezka', 'To je ona? To je Libuše? Je krásná. A proč drží dveře provázkem?'],
-  e3: ['vojta', 'To je strýcův patent. Nastup si, ukážu ti Prahu.'],
-  e4: ['anezka', 'A támhle jsou labutě! A proč na nás všichni mávají?'],
-  e5: ['vojta', 'Já jsem tu trochu známý. Za hodiny.'],
-  e6: ['anezka', 'Vojto, tady je postel. A lampa. A stůl! To je všechno moje?'],
-  e7: ['vojta', 'Všechno. Jen ta kočka je domácí.'],
-  e8: ['anezka', 'Tak vítej doma, bratře.']
+  e2: ['anezka', 'To je ona? To je Libuše? Ta je krásná! A proč drží dveře provázkem?'],
+  e3: ['vojta', 'To je strejcův patent. Nasedni si, ukážu ti Prahu.'],
+  e4: ['anezka', 'Jé, a tamhle jsou labutě! A proč na nás všichni mávaj?'],
+  e5: ['vojta', 'Já jsem tu trochu známej. Přes ty hodiny.'],
+  e6: ['anezka', 'Vojto, tady je postel. A lampa. A stůl! To je všecko moje?'],
+  e7: ['vojta', 'Všecko. Jen ta kočka je domácí.'],
+  e8: ['anezka', 'Tak pojď dál, a vítej doma, bratře.']
 };
 /* co si Vojta říká pro sebe: [podmínka, texty] */
 const MIND_L = {
   dest: ['Prší. Libuše to nemá ráda a já už vím proč. Teče sem.', 'Doma by teď maminka volala, ať si vezmu čepici.'],
-  noc: ['V noci je ta Praha jiná. Tišší. A mnohem hůř se v ní parkuje.', 'Tma jako v pytli a já jsem v tom pytli šofér.'],
-  most: ['Karlův most. Třicet svatých a ani jeden neporadí, kudy domů.'],
-  orloj: ['Kvůli takovým hodinám lidi jezdí přes půl republiky. Já bych radši ty, co jdou.'],
-  hrad: ['Napíšu Anežce, že odsud vidím na Hrad. Že je to do kopce, jí říkat nebudu.'],
-  vaclav: ['Tady svatý Václav hlídá celé náměstí. A stejně tu nikdo neumí zastavit.'],
-  divadlo: ['Národní divadlo. Celá země se na něj skládala. Na mě zatím jen strýc.'],
-  reka: ['Ta řeka je široká jako u nás celá vesnice.'],
-  naraz: ['Promiň, Libuše. To jsem ti nechtěl.', 'Tak tohle do dopisu nenapíšu.', 'Maminka říkala, ať jezdím opatrně. Maminka tu není.'],
-  bohaty: ['Pět set korun. Tolik peněz jsem viděl jen na fotce.'],
+  noc: ['V noci je ta Praha jiná. Tišší. A mnohem hůř se v ní parkuje.', 'Tma jak v pytli, a já jsem v tom pytli šofér.'],
+  most: ['Karlův most. Třicet svatejch, a ani jeden neporadí, kudy domů.'],
+  orloj: ['Kvůli takovejm hodinám jezděj lidi přes půl republiky. Já bych radši ty, co jdou.'],
+  hrad: ['Napíšu Anežce, že vodsud vidím na Hrad. Že je to do kopce, to jí psát nebudu.'],
+  vaclav: ['Tady svatej Václav hlídá celý náměstí. A stejně tu nikdo neumí zastavit.'],
+  divadlo: ['Národní divadlo. Celá země se na něj skládala. Na mě zatím jen strejc.'],
+  reka: ['Ta řeka je široká jak u nás celá vesnice.'],
+  naraz: ['Promiň, Libuše. Tohle jsem ti nechtěl.', 'Tak tohle do dopisu nenapíšu.', 'Maminka říkala, ať jezdím vopatrně. Jenže maminka tu není.'],
+  bohaty: ['Panečku, pět set korun! Tolik peněz jsem viděl jen na fotografii.'],
   chudy: ['Mám tři koruny a chuť na řízek. To nevychází.'],
-  pivo: ['Jedno pivo. Maminka říkala jedno. Neříkala, jak velké.'],
-  tram: ['Elektrika za korunu a vidím celou Prahu. Skoro jako baron.'],
-  zakaznik: ['Můj první zákazník! Nesmím zapomenout dýchat. Ani jezdit vlevo.'],
-  dopis: ['Dopis z domova! Voní po buchtách. Tedy voněl, než ho nesl pošťák.'],
-  stoji: ['Kdyby mě teď viděla Anežka, jak tady stojím jako svatý bez mostu.', 'Strýc Alois by už dávno jel. Špatným směrem, ale jel.', 'Anežka by tu byla ve svém živlu. Ona se neztratí ani v lese.'],
-  poctivy: ['Poctivost se nevyplácí. Ale líp se s ní usíná.'], liska: ['To jsem neměl. Ale osmdesát korun je osmdesát korun.'],
-  kamna: ['Takhle teplo bylo doma u maminky. Jen tam to tak netáhlo pivem.'],
-  zima: ['Napadl sníh. U nás by už kluci měli koule, tady mají zimník.']
+  pivo: ['Jedno pivo. Maminka říkala jedno. Neříkala, jak velký.'],
+  tram: ['Elektrikou za korunu, a vidím celou Prahu. Skoro jako baron.'],
+  zakaznik: ['Můj první zákazník! Nesmím zapomenout dejchat. A jezdit vlevo.'],
+  dopis: ['Jéje, dopis z domova! Voní po buchtách. Teda voněl, než ho nes listonoš.'],
+  stoji: ['Dyby mě teď viděla Anežka, jak tu stojím jako svatej bez mostu.', 'Strejc Alois by už dávno jel. Špatným směrem, ale jel.', 'Anežka by tu byla ve svým živlu. Ta se neztratí ani v lese.'],
+  poctivy: ['Poctivost se nevyplácí. Ale líp se s ní usíná.'], liska: ['To jsem neměl. Ale vosumdesát korun je vosumdesát korun.'],
+  kamna: ['Takhle teplo bejvalo doma u maminky. Jen tam to tak netáhlo pivem.'],
+  zima: ['Napad sníh. U nás by už kluci měli koule, tady maj zimníky.']
 };
 const LETTERS = [
-  { od: 'maminka', n: 'Maminka', t: 'Milý Vojto, doufám, že jíš. Anežka se dostala na školu, ale nemá v Praze kde bydlet. Myslí si, že bydlíš v paláci. Já jí to nevymlouvala.', k: () => true },
-  { od: 'anezka', n: 'Anežka', t: 'Milý bratře, pan farář tě viděl v novinách. Prý vypadáš zdravě a zatčeně. Jestli jsi to nebyl ty, tak mu to neříkej, vypráví to moc hezky.', k: () => EXT.story >= 3 },
-  { od: 'maminka', n: 'Maminka', t: 'Vojto, poslala bych ti buchty, ale pošťák Vomáčka přibral a my víme proč. Jez pravidelně a nejezdi rychle. A jestli rychle, tak aspoň vlevo.', k: () => lvl() >= 3 || EXT.story >= 4 },
-  { od: 'anezka', n: 'Anežka', t: 'Našla jsem si v atlase Prahu a namalovala tužkou, kde bys mohl bydlet. Nakonec mi stačí kout, stůl a lampa. Hlavně ať mi nikdo nebere knížky.', k: () => EXT.story >= 5 || EXT.dluh >= 600 },
-  { od: 'maminka', n: 'Maminka', t: 'Dostali jsme, co jsi poslal. Koupila jsem Anežce kabát a zbytek jsem schovala do hrnce. Do kterého, to ti nenapíšu, pošťák tohle čte.', k: () => EXT.domu >= 50 },
-  { od: 'anezka', n: 'Anežka', t: 'Už mám kufr. Je větší než já. Maminka pláče a směje se zároveň, vypadá to jako dubnové počasí. Napiš, až budeš mít tu lampu.', k: () => 'byt' in EXT.houses },
-  { od: 'anezka', n: 'Anežka', t: 'Přijedu v poledne na Masarykovo nádraží. Poznáš mě podle kufru a podle toho, že budu křičet tvoje jméno.', k: () => bytReady() },
-  { od: 'maminka', n: 'Maminka', t: 'Tak jste na to město dva. Dávejte na sebe pozor. Strýc Alois by měl radost. Vždycky říkal, že z tebe něco bude. Jen si myslel, že řezník.', k: () => EXT.sestra >= 2 }
+  { od: 'maminka', n: 'Maminka', t: 'Milej Vojto, doufám, že jíš. Anežka se dostala na školu, ale nemá v Praze kde bydlet. Myslí si, že bydlíš v paláci. Já jí to nevymlouvala.', k: () => true },
+  { od: 'anezka', n: 'Anežka', t: 'Milý bratře, pan farář tě viděl v novinách. Prej vypadáš zdravě a zatčeně. Jestli jsi to nebyl ty, tak mu to neříkej, moc hezky to vypráví.', k: () => EXT.story >= 3 },
+  { od: 'maminka', n: 'Maminka', t: 'Vojtíšku, poslala bych ti buchty, ale listonoš Vomáčka přibral a my víme proč. Jez pravidelně a nejezdi rychle. A jestli rychle, tak aspoň vlevo.', k: () => lvl() >= 3 || EXT.story >= 4 },
+  { od: 'anezka', n: 'Anežka', t: 'Našla jsem si v atlase Prahu a namalovala tužkou, kde bys moh bydlet. Nakonec mi stačí kout, stůl a lampa. Jen ať mi nikdo nebere knížky.', k: () => EXT.story >= 5 || EXT.dluh >= 600 },
+  { od: 'maminka', n: 'Maminka', t: 'Dostali jsme, cos poslal, chlapče. Koupila jsem Anežce kabát a zbytek schovala do hrnce. Do kterýho, to ti nenapíšu, listonoš tohle čte.', k: () => EXT.domu >= 50 },
+  { od: 'anezka', n: 'Anežka', t: 'Už mám kufr. Je větší než já. Maminka pláče a směje se zároveň, vypadá to jako dubnový počasí. Napiš, až budeš mít tu lampu.', k: () => 'byt' in EXT.houses },
+  { od: 'anezka', n: 'Anežka', t: 'Přijedu v poledne na Masarykovo nádraží. Poznáš mě podle kufru, a taky podle toho, že budu křičet tvoje jméno.', k: () => bytReady() },
+  { od: 'maminka', n: 'Maminka', t: 'Tak jste na to město dva. Dávejte na sebe pozor. Strejc Alois by měl radost. Vždycky říkal, že z tebe něco bude. Jen myslel, že řezník.', k: () => EXT.sestra >= 2 }
 ];
 /* volby: podle nich si Praha dělá o Vojtovi obrázek. d = dobrý skutek, c = chytračení */
 const DILEM = [
@@ -2418,84 +2418,85 @@ const DILEM = [
 ];
 /* kdo sedí uvnitř a co říká */
 const ROOM_L = {
-  hostinsky: { n: 'Hostinský Kropáč', sex: 'm', vk: 'hostinsky', l: ['Desítku, nebo dvanáctku? Jedenáctka je pro nerozhodné.', 'Na dluh nečepuju. Došla tabule i křída.', 'Guláš je čerstvý. Od pondělí.', 'Zavíráme v deset. Tedy až odejde Ferdinand. Tedy nezavíráme.'] },
-  ferdinand: { n: 'Štamgast Ferdinand', sex: 'm', vk: 'stamgast', l: ['Tahle židle je moje od roku dvacet devět.', 'Já nepiju. Já udržuju hladinu.', 'Žena říkala, buď já, nebo hospoda. Občas mi chybí.'] },
-  bublina: { n: 'Pan Bublina', sex: 'm', vk: 'm', l: ['V politice bych uměl všechno. Hlavně kritizovat.', 'Barvy jsou trumfy! Aha, my hrajeme kuželky.', 'Dneska jen jedno. Jedno za druhým.'] },
-  kveta: { n: 'Slečna Květa', sex: 'f', vk: 'f', l: ['Čekám na ženicha. Od tří. Od tří let.', 'Limonádu, prosím. S rumem. Bez limonády.', 'Vy řídíte jako můj bratr. Ten sedí.'] },
-  zemanka: { n: 'Paní domácí Zemanová', sex: 'f', vk: 'zemanka', l: ['Zase jste včera chodil po schodech. A nahoru!', 'Teplá voda je ve středu. Tedy byla.', 'Dámské návštěvy zakázány. I ty, co si vymýšlíte.', 'Strýc Alois? Zlatý člověk. Dluží mi za tři zimy.'] },
-  anezka: { n: 'Anežka', sex: 'f', vk: 'anezka', l: ['Zkouška z chemie dopadla dobře. Učebna skoro taky.', 'Paní Zemanová mi řekla slečno studentko! Pak chtěla nájem.', 'Napsala jsem mamince, že jíš zeleninu. Tak jez.', 'Mám tě ráda, Vojto. A teď zhasni, učím se.'] },
-  kostelnik: { n: 'Kostelník Vondra', sex: 'm', vk: 'kostelnik', l: ['Tady leží Tycho Brahe. Znal celé nebe, ale od večeře vstát nedokázal.', 'Ty dvě věže nejsou stejné. Jedna je Adam a druhá Eva. Hádejte, která váží víc.', 'Mluvte tiše. Ozvěna si tu pamatuje všechno od roku čtrnáct set.'] },
-  svatovit: { n: 'Kostelník Zvoneček', sex: 'm', vk: 'kostelnik', l: ['Stavěli ho skoro šest set let. A mě se lidi ptají, kdy opravíme topení.', 'Zvon Zikmund musí tahat čtyři chlapi. Pátý se dívá a říká si vrchní.', 'Klíčů od klenotů je sedm. Já mám osmý. Ten je od sklepa.'] },
-  varhanik: { n: 'Varhaník Píšťala', sex: 'm', vk: 'varhanik', l: ['Na tyhle varhany prý hrál sám Mozart. Já je po něm jen ladím.', 'Pod touhle kopulí se vejde celá petřínská rozhledna. Zkoušet to nebudeme.', 'Chcete si zahrát? Hlavně nic veselého, svatí jsou zvyklí na pomalé.'] },
-  uvadecka: { n: 'Uvaděčka Růžena', sex: 'f', vk: 'uvadecka', l: ['Prosím tiše, dneska umírá tenor. A dává si na čas.', 'Opona váží víc než ředitel. Zkoušeli jsme to.', 'Lustr má dvě stě šedesát žárovek. Jednu jsem měnila já. Dodnes o tom mluvím.'] },
-  cisnik: { n: 'Vrchní Křepelka', sex: 'm', vk: 'cisnik', l: ['Kávu s výhledem na lustr, nebo s výhledem na účet?', 'Tady sedávají básníci. Platí verši, my to tiskneme na ubrousky.', 'Dort je dnešní. Datum na něm je jen tradice.'] },
-  kustod: { n: 'Kustod Prachař', sex: 'm', vk: 'kustod', l: ['To nad vámi je velryba. Nekrmit.', 'Schodiště má tolik schodů, že na konci je většina návštěvníků starší.', 'Nesahat, nefotit, nedýchat na motýly.'] },
-  sames: { n: 'Šámes Lederer', sex: 'm', vk: 'sames', l: ['Tady se modlí už přes šest set let. Klobouk si nechte na hlavě, to je tu slušnost.', 'Golem? Ten je nahoře na půdě. Žebřík k němu vede jen zvenku a my víme proč.', 'Podívejte se na klenbu. Pět žeber místo čtyř. Aby to nikdo nespletl s křížem.'] },
-  hanus: { n: 'Orlojník Hanuš Ciferník', sex: 'm', vk: 'hanus', l: ['Tenhle stroj tiká od roku čtrnáct set deset. Já jen o něco méně.', 'Apoštolové jezdí po dvou kolech. Svatý Petr má klíč, ale od čeho, neví.', 'Nesahejte na to ozubené kolo. To je středa.'] }
+  hostinsky: { n: 'Hostinský Kropáč', sex: 'm', vk: 'hostinsky', l: ['Desítku, nebo dvanáctku? Jedenáctka je pro nerozhodný.', 'Na sekeru nečepuju. Došla tabule i křída.', 'Guláš je čerstvej. Vod pondělka.', 'Zavíráme v deset. Teda až vodejde Ferdinand. Teda nezavíráme.'] },
+  ferdinand: { n: 'Štamgast Ferdinand', sex: 'm', vk: 'stamgast', l: ['Tahle židle je moje vod roku dvacet devět.', 'Já nepiju. Já jen udržuju hladinu.', 'Stará povídala, buď já, nebo hospoda. No, občas mi chybí.'] },
+  bublina: { n: 'Pan Bublina', sex: 'm', vk: 'm', l: ['Já bych v tý politice uměl všecko. Hlavně nadávat.', 'Barvy jsou trumfy! Aha, my hrajem kuželky.', 'Dneska jen jedno. Jedno za druhým.'] },
+  kveta: { n: 'Slečna Květa', sex: 'f', vk: 'f', l: ['Čekám na ženicha. Vod tří. Vod tří let.', 'Limonádu, prosím. S rumem. A bez limonády.', 'Vy řídíte jako můj bratr. Ten sedí.'] },
+  zemanka: { n: 'Paní domácí Zemanová', sex: 'f', vk: 'zemanka', l: ['Zas jste včera chodil po schodech. A eště ke všemu nahoru!', 'Teplá voda je ve středu. Teda byla.', 'Dámský návštěvy se nepovolujou. Ani ty, co si vymejšlíte.', 'Strejc Alois? Zlatej člověk. Dluží mi za tři zimy.'] },
+  anezka: { n: 'Anežka', sex: 'f', vk: 'anezka', l: ['Zkouška z chemie dopadla dobře. Učebna skoro taky.', 'Paní Zemanová mi řekla slečno studentko! A pak chtěla nájem.', 'Napsala jsem mamince, že jíš zeleninu. Tak jez.', 'Mám tě ráda, Vojto. A teď zhasni, učím se.'] },
+  kostelnik: { n: 'Kostelník Vondra', sex: 'm', vk: 'kostelnik', l: ['Tady leží pan Tycho Brahe. Znal celý nebe, ale vod večeře vstát nedokázal.', 'Ty dvě věže nejsou stejný. Jedna je Adam a druhá Eva. Hádejte, která váží víc.', 'Mluvte tiše. Ozvěna si tu pamatuje všecko vod roku čtrnáct set.'] },
+  svatovit: { n: 'Kostelník Zvoneček', sex: 'm', vk: 'kostelnik', l: ['Stavěli ho skoro šest set let. A mě se lidi ptaj, kdy spravíme topení.', 'Zvon Zikmund musej tahat čtyry chlapi. Pátej kouká a říká si vrchní.', 'Klíčů vod klenotů je sedm. Já mám vosmej. Ten je vod sklepa.'] },
+  varhanik: { n: 'Varhaník Píšťala', sex: 'm', vk: 'varhanik', l: ['Na tyhle varhany prý hrál sám Mozart. Já je po něm jen ladím.', 'Pod tuhle kopuli se vejde celá petřínská rozhledna. Zkoušet to nebudeme.', 'Chcete si zahrát? Hlavně nic veselýho, svatí jsou zvyklí na pomalý.'] },
+  uvadecka: { n: 'Uvaděčka Růžena', sex: 'f', vk: 'uvadecka', l: ['Prosím tiše, dneska umírá tenor. A dává si na čas.', 'Vopona váží víc než pan ředitel. Zkoušeli jsme to.', 'Lustr má dvě stě šedesát žárovek. Jednu jsem měnila já. Dodnes vo tom mluvím.'] },
+  cisnik: { n: 'Vrchní Křepelka', sex: 'm', vk: 'cisnik', l: ['Kávu s výhledem na lustr, nebo s výhledem na účet?', 'Tady sedávají básníci. Platí verši, a my to tiskneme na ubrousky.', 'Dort je dnešní. Datum na něm je jen tradice.'] },
+  kustod: { n: 'Kustod Prachař', sex: 'm', vk: 'kustod', l: ['To nad váma je velryba. Nekrmit.', 'To schodiště má tolik schodů, že na konci je většina návštěvníků starší.', 'Nesahat, nefotografovat a nedejchat na motýly.'] },
+  sames: { n: 'Šámes Lederer', sex: 'm', vk: 'sames', l: ['Tady se modlíme už přes šest set let. Klobouk si nechte na hlavě, to je tu slušnost.', 'Golem? Ten je nahoře na půdě. Žebřík k němu vede jen zvenku, a my víme proč.', 'Račte se podívat na klenbu. Pět žeber místo čtyř. Aby to nikdo nesplet s křížem.'] },
+  hanus: { n: 'Orlojník Hanuš Ciferník', sex: 'm', vk: 'hanus', l: ['Tenhle stroj tiká vod roku čtrnáct set deset. Já jen vo něco míň.', 'Apoštolové jezděj po dvou kolech. Svatej Petr má klíč, ale vod čeho, to neví.', 'Nesahejte na to ozubený kolo, propána. To je středa.'] }
 };
 
 /* zimní Praha a vánoční trhy */
 const DALSI_L = {
-  ri0: ['ridic', 'Hej! Vždyť je teprve napůl splacené!'],
-  ri1: ['ridic', 'Vraťte mi aspoň aktovku! Je v ní oběd!'],
+  ri0: ['ridic', 'Hej! Dyť je teprv napůl splacený!'],
+  ri1: ['ridic', 'Vraťte mi aspoň aktovku! Mám v ní voběd!'],
   ri2: ['ridic', 'Strážníku! Ukradli mi auto i s tchyní! Ne, moment, ta je tady.'],
-  ri3: ['ridic', 'Počkejte! Dvojka jde ztuha!'],
-  ri4: ['ridic', 'Zloděj! Drápe se mi do zámku!'],
-  pu0: ['pumpar', 'Plnou? To jste první od pondělí.'],
-  pu1: ['pumpar', 'Benzin teče sem, koruny tam. Příroda to má zařízené.'],
+  ri3: ['ridic', 'Počkejte! Dyť vona jde dvojka ztuha!'],
+  ri4: ['ridic', 'Zloděj! Šťourá se mi v zámku!'],
+  pu0: ['pumpar', 'Plnou? To jste první vod pondělka.'],
+  pu1: ['pumpar', 'Benzin teče sem a koruny tam. Příroda to má zařízený.'],
   pu2: ['pumpar', 'Kanystr je bez zálohy. Stejně se vrátíte.'],
-  pu3: ['pumpar', 'Na sekeru? Dobře. Ale pozor, je ostrá.'],
+  pu3: ['pumpar', 'Na sekeru? Prosím. Ale pozor, je vostrá.'],
   fo0: ['trener', 'Do brány! To je to s tou sítí!'],
   fo1: ['trener', 'Góól! To slyšeli i na Hradě!'],
-  fo2: ['trener', 'Rozhodčí, kup si brejle! A vezmi i mně!'],
-  fo3: ['trener', 'Přihraj! Stojí tam sám jak hospoda v pondělí!'],
+  fo2: ['trener', 'Sudí, kup si brejle! A vem i mně!'],
+  fo3: ['trener', 'Přihraj! Dyť tam stojí sám jak hospoda v pondělí!'],
   fo4: ['trener', 'Poločas! Kdo má citrón, ten má kondici!'],
-  fo5: ['trener', 'Vyhráli jsme! A nikdo nespadl do Vltavy!'],
-  fo6: ['trener', 'Nic si z toho nedělejte. Důležité je pivo potom.'],
-  fo7: ['trener', 'Čtyři na čtyři, dva poločasy. Faulovat se smí jen slušně.'],
-  pl0: ['hrdina', 'Voda je krásná. Necítím nohy, ale je krásná.'],
-  pl1: ['hrdina', 'Právě mě předjel kapr. Zprava.'],
-  pl2: ['hrdina', 'Tak. A tak jsem umytý až do jara.'],
-  ta0: ['hrdina', 'Já vám něco prozradím. Když nevím, kde to je, jedu pomalu a říkám, že je to historické.'],
-  ta1: ['hrdina', 'Pst. Já žádné zkratky neznám. Já se jen ztrácím sebejistě.'],
-  ta2: ['hrdina', 'Jednou jsem vezl poslance. Chtěl doleva, pak doprava, a zaplatil to někdo jiný.'],
-  ta3: ['hrdina', 'Taxametr? Ten nepočítá. Ten hádá. A já mu to věřím.'],
-  ta4: ['hrdina', 'Pan učitel říkal, že ze mě nic nebude. Minulý týden jsem ho vezl a smlouval o dvě koruny.'],
-  ta5: ['hrdina', 'Z počtů jsem propadl. Pan řídící to spočítal dvakrát a pokaždé mu to vyšlo jinak.'],
-  ta6: ['hrdina', 'Měl jsem dvojku z mravů. Doma to brali jako nejlepší známku.'],
-  ta7: ['hrdina', 'To okno na faře jsem rozbil já. Kostelník se za to kaje dvanáct let.'],
-  ta8: ['hrdina', 'Hrál jsem andílka v živém betlémě. Vyhodili mě. Snědl jsem Josefovi svačinu.'],
-  ta9: ['hrdina', 'Mamince píšu, že nepiju. Píšu jí to pokaždé z hospody.'],
-  ta10: ['hrdina', 'Strýc Alois mi odkázal auto, dluh a jednu radu. Tu radu jsem zapomněl a byla nejcennější.'],
-  ta11: ['hrdina', 'Šestnáct stran kandidovalo! Kočičích hlav je v Praze víc, ale ty aspoň drží pohromadě.'],
-  ta12: ['hrdina', 'Koalice? To znám. Taky sedím u stolu s lidmi, kterým bych nepůjčil.'],
-  ta13: ['hrdina', 'Náš starosta slíbil most. Řeku u nás nemáme. Tu slíbil taky.'],
-  ta14: ['hrdina', 'Na vojně jsem vařil. Plukovník říkal, že jsem jediný, koho se nepřítel bojí.'],
-  ta15: ['hrdina', 'Miloval jsem holku od mlynáře. Vzala si pekaře. Ještě teď mi vadí rohlíky.'],
-  ta16: ['hrdina', 'Ten klobouk nosím, protože jsem se stříhal sám. Ale nikomu to neříkejte.'],
-  hr0: ['hrdina', 'Ty karty se množí. Dostal jsem dvě a držím jich šest.'],
-  hr1: ['hrdina', 'Které ty kuželky jsou pravé? Ty vlevo, nebo ty druhé vlevo?'],
-  hr2: ['hrdina', 'Já mířím dobře. To se jen všechno ostatní hýbe.'],
-  vz0: ['vozka', 'Hej! To je můj kozlík, vy holomku!'], vz1: ['vozka', 'Zloději! Drožka není na půjčení!'], vz2: ['vozka', 'Boženo, stůj! Kopni ho!'], vz3: ['vozka', 'Já na vás pošlu celý cech drožkářů!'], vz4: ['vozka', 'Vraťte se! Kůň ještě nesvačil!'],
-  tj0: ['tramvajak', 'Co děláte? Tohle není kolotoč!'], tj1: ['tramvajak', 'Zastavte! Mám v kabině svačinu!'], tj2: ['tramvajak', 'Dvacet let jezdím a tohle se mi ještě nestalo!'], tj3: ['tramvajak', 'Já vás udám! Číslo vozu znám nazpaměť!'],
-  vm0: ['m', 'Purpura, františek! Voní to líp než vaše auto!'], vm1: ['m', 'Perníky! Tvrdé jsou schválně, vydrží do Velikonoc!'], vm2: ['m', 'Punč! Zahřeje i toho, kdo nechce!'], vm3: ['m', 'Kapr živý! Kouká na vás, tak si ho vemte!'], vm4: ['m', 'Skleněné ozdoby! Rozbijete jednu, koupíte dvě!'], vm5: ['m', 'Dřevěný koník! Nežere a nekouše!'],
-  vf0: ['f', 'Vánočky! Sedm pramenů a ani kousek těsta nazmar!'], vf1: ['f', 'Svíčky, prskavky! Záclony si pohlídejte!'], vf2: ['f', 'Jmelí! Kdo pod ním stojí, ten neuteče!'], vf3: ['f', 'Cukroví od babičky! Babička o tom neví!'], vf4: ['f', 'Teplé ponožky! Ježíšek je nosí taky!'], vf5: ['f', 'Pozor na kapra! Utíká už potřetí!'],
-  z1: ['kaprar', 'Utekl mi kapr! Klouže po ledu jako krasobruslař. Chyťte ho, než přijde kočka!'],
-  z2: ['kaprar', 'A mám ho! Tedy vy ho máte. Já jsem ho jen povzbuzoval.'],
-  z3: ['dobromila', 'Pod stromem vybíráme na kabátky pro děti. Pomůžete mi? Mně už lidé přebíhají na druhý chodník.'],
+  fo5: ['trener', 'Vyhráli jsme! A nikdo nespad do Vltavy!'],
+  fo6: ['trener', 'Nic si z toho nedělejte, hoši. Důležitý je pivo potom.'],
+  fo7: ['trener', 'Čtyry na čtyry, dva poločasy. Faulovat se smí jen slušně.'],
+  pl0: ['hrdina', 'Voda je krásná. Necejtím nohy, ale jinak krásná.'],
+  pl1: ['hrdina', 'Ajta, právě mě předjel kapr. A zprava, prevít.'],
+  pl2: ['hrdina', 'Tak. A teď jsem umytej až do jara.'],
+  ta0: ['hrdina', 'Já vám něco povím. Když nevím, kde jsem, jedu pomalu a řeknu, že je to historický.'],
+  ta1: ['hrdina', 'Pst. Já žádný zkratky neznám. Já jen bloudím sebejistě.'],
+  ta2: ['hrdina', 'Jednou jsem vez pana poslance. Chtěl doleva, pak doprava, a zaplatil to někdo jinej.'],
+  ta3: ['hrdina', 'Taxametr? Ten nepočítá, holenku. Ten hádá. A já mu to věřím.'],
+  ta4: ['hrdina', 'Pan učitel říkával, že ze mě nic nebude. Minulej tejden jsem ho vez a smlouval vo dvě koruny.'],
+  ta5: ['hrdina', 'Z počtů jsem propad. Pan řídící to počítal dvakrát a pokaždý mu to vyšlo jinak.'],
+  ta6: ['hrdina', 'Z mravů jsem míval dvojku. Doma ji brali za nejlepší známku, panečku.'],
+  ta7: ['hrdina', 'To vokno na faře jsem rozbil já. Kostelník se za to kaje už dvanáct let.'],
+  ta8: ['hrdina', 'Hrával jsem andílka v živým betlémě. Vyhodili mě. Sněd jsem Josefovi svačinu.'],
+  ta9: ['hrdina', 'Mamince píšu, že nepiju. Píšu jí to pokaždý z hospody.'],
+  ta10: ['hrdina', 'Strejc Alois mi vodkázal auto, dluh a jednu radu. Tu radu jsem zapomněl. A byla nejcennější.'],
+  ta11: ['hrdina', 'Šestnáct stran kandidovalo! Kočičích hlav je v Praze víc, ale ty aspoň držej pohromadě.'],
+  ta12: ['hrdina', 'Koalice? To znám. Taky sedím u stolu s lidma, kterejm bych nepučil ani korunu.'],
+  ta13: ['hrdina', 'Náš pan starosta slíbil most. Řeku u nás nemáme. Tu slíbil taky.'],
+  ta14: ['hrdina', 'Na vojně jsem vařil. Pan plukovník říkal, že jsem jedinej, koho se nepřítel bojí.'],
+  ta15: ['hrdina', 'Miloval jsem holku vod mlynáře. Vzala si pekaře. Eště dneska nemůžu vidět rohlík.'],
+  ta16: ['hrdina', 'Ten klobouk nosím, protože jsem se stříhal sám. Ale nikde to neříkejte.'],
+  hr0: ['hrdina', 'Ty karty se nějak množej. Dostal jsem dvě a držím jich šest.'],
+  hr1: ['hrdina', 'Který ty kuželky jsou ty pravý? Ty vlevo, nebo ty druhý vlevo?'],
+  hr2: ['hrdina', 'Já mířím dobře, jářku. To jen to vostatní se hejbe.'],
+  vz0: ['vozka', 'Hej! To je můj kozlík, ty holomku!'], vz1: ['vozka', 'Zloději! Drožka není na pučení!'], vz2: ['vozka', 'Boženo, stůj! Slyšíš? Tak ho aspoň kopni!'], vz3: ['vozka', 'Já na vás pošlu celej cech drožkářů!'], vz4: ['vozka', 'Vraťte se! Kůň eště nesvačil!'],
+  tj0: ['tramvajak', 'Copak to děláte? Tohle není kolotoč!'], tj1: ['tramvajak', 'Zastavte! Mám v kabině svačinu!'], tj2: ['tramvajak', 'Dvacet let jezdím, a tohle se mi eště nestalo!'], tj3: ['tramvajak', 'Já vás udám! Číslo vozu znám nazpaměť!'],
+  vm0: ['m', 'Purpura, františek! Voní to líp než ten váš auťák!'], vm1: ['m', 'Perníky! Tvrdý jsou schválně, vydržej do Velikonoc!'], vm2: ['m', 'Punč! Zahřeje i toho, kdo nechce!'], vm3: ['m', 'Kapr živej! Kouká na vás, tak si ho vemte!'], vm4: ['m', 'Skleněný ozdoby! Rozbijete jednu, koupíte dvě!'], vm5: ['m', 'Dřevěnej koníček! Nežere a nekouše!'],
+  vf0: ['f', 'Vánočky! Sedm pramenů a ani kousek těsta nazmar!'], vf1: ['f', 'Svíčky, prskavky! Záclony si pohlídejte!'], vf2: ['f', 'Jmelí! Kdo pod ním stojí, ten neuteče!'], vf3: ['f', 'Cukroví vod babičky! Babička vo tom neví!'], vf4: ['f', 'Teplý ponožky! Ježíšek je nosí taky!'], vf5: ['f', 'Pozor na kapra! Utíká už potřetí!'],
+  z1: ['kaprar', 'Utek mi kapr! Klouže po ledu jak krasobruslař. Chyťte ho, než přijde kočka!'],
+  z2: ['kaprar', 'A mám ho! Teda vy ho máte. Já ho jen povzbuzoval.'],
+  z3: ['dobromila', 'Pod stromem vybíráme na kabátky pro děti. Pomůžete mi? Přede mnou už lidi přebíhaj na druhej chodník.'],
   z4: ['dobromila', 'Tolik peněz! Z toho bude deset kabátků a jeden svetr pro mě. Teda pro děti!'],
-  z5: ['pomocnik', 'Ježíšek letos nestíhá. Tři dárky, tři dveře. Zazvonit, položit a zmizet. Nikdo vás nesmí vidět!'],
-  z6: ['pomocnik', 'Výborně! A kdyby se někdo ptal, dárky nosí Ježíšek. Vy jste jen topič.']
+  z5: ['pomocnik', 'Ježíšek to letos nestíhá. Tři dárky, tři dveře. Zazvonit, položit a zmizet. A nikdo vás nesmí vidět!'],
+  z6: ['pomocnik', 'Výborně! A dyby se někdo ptal, dárky nosí Ježíšek. Vy jste jen topič.']
 };
-Object.assign(MIND_L, { trhy: ['Doma máme jeden stromeček. Tady mají jeden pro celou republiku.'] });
+Object.assign(MIND_L, { trhy: ['Doma máme jeden stromeček. A tady jeden pro celou republiku.'] });
 
 const bags = {}, RECENO = new Map(), slysel = (t, s = 720) => { const a = RECENO.get(t); return a !== undefined && gameT - a < s; }; // co už tu dnes zaznělo, to se hned neopakuje
 const RANA = { k: '', t: -9 }; // do čeho se naposled narazilo: zed, lampa, vec, auto
 function coBylo(x, z, light) { let k = 'auto'; if (light) { const l = (world.props.lamp || []).concat(world.props.lampa3 || []).some(p => Math.hypot(p.x - x, p.z - z) < 1.6); k = l ? 'lampa' : 'vec'; } else for (let a = 0; a < 8 && k === 'auto'; a++) if (inHouse(x + Math.cos(a * .785) * 1.1, z + Math.sin(a * .785) * 1.1)) k = 'zed'; RANA.k = k; RANA.t = gameT; }
-const KDY = [[/dům t(am|u) |^Zeď jedna|^Pět set let/, () => RANA.k === 'zed'], [/^Ta lampa/, () => RANA.k === 'lampa'], [/trotoár/, () => surfAt(car.x, car.z) === 2], [/V tom klobouku/, () => hero.on && hero.hat !== 'cap' && hero.hat !== 'scarf'], [/^Málem jsem vylil pivo/, () => true]];
+const KDY = [[/(dům|barák) t(am|u) |^Zeď jedna|^Pět set let/, () => RANA.k === 'zed'], [/^Ta lampa/, () => RANA.k === 'lampa'], [/trotoár/, () => surfAt(car.x, car.z) === 2], [/V tom klobouku/, () => hero.on && hero.hat !== 'cap' && hero.hat !== 'scarf'], [/^Málem jsem vylil pivo/, () => true]];
 const hodiSe = s => { for (const [r, f] of KDY) if (r.test(s)) return f(); return true; };
-function pickLine(cat, sex) { // neopakuje se, dokud nezazní všechny; co se teď nehodí, počká
-  const k = cat + sex; let b = bags[k]; for (let q = 0; q < 2; q++) { if (!b || !b.length || q) { b = bags[k] = LINES[cat].filter(l => !l[1] || l[1] === sex).map(l => l[0]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } for (let i = b.length - 1; i >= 0; i--) if (hodiSe(b[i]) && !slysel(b[i], /^(dodge|hit|crash|bump|horn|park)$/.test(cat) ? 420 : 1500)) return b.splice(i, 1)[0]; } return null;
+const hlasC = (s, t) => parseInt(vox.otisk(s + '|' + t).slice(-4), 36) % 5; // kolemjdoucí namluvilo pět mužů a pět žen, kdo mluví, plyne z otisku věty (nastroje/hlasy)
+function pickLine(cat, sex, p) { // neopakuje se, dokud nezazní všechny; co se teď nehodí, počká; kdo už promluvil, drží se svého hlasu
+  const k = cat + sex; let b = bags[k]; for (let q = 0; q < 2; q++) { if (!b || !b.length || q) { b = bags[k] = LINES[cat].filter(l => !l[1] || l[1] === sex).map(l => l[0]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } } for (const h of p && p.hl >= 0 ? [p.hl, -1] : [-1]) for (let i = b.length - 1; i >= 0; i--) if ((h < 0 || hlasC(sex, b[i]) === h) && hodiSe(b[i]) && !slysel(b[i], /^(dodge|hit|crash|bump|horn|park)$/.test(cat) ? 420 : 1500)) { const t = b.splice(i, 1)[0]; if (p) p.hl = hlasC(sex, t); return t; } } return null;
 }
 const people = { max: 84, list: [], loops: [], parts: {}, bubbles: [], cool: 2 };
 const hero = { hero: true, sex: 'm', hat: 'fedora', hatCol: '#4a3b2c', coat: '#5b4a36', leg: '#2c2a2c', skin: '#e3b08e', hair: '#3a2718', mous: 0, h: 1.03, x: 0, y: 0, z: 0, yaw: 0, vy: 0, on: false, ph: 0, mv: 0, st: 'walk', fall: 0, seed: 3 };
@@ -2582,9 +2583,9 @@ function say(p, text, prio = 0) {
 function dropBubble(b) { b.el.remove(); people.bubbles.splice(people.bubbles.indexOf(b), 1); }
 const here = p => p.room === (inside ? inside.id : undefined);
 function react(cat, r, chance = 1) { // nejbližší svědek okomentuje, co se stalo
-  const f = meP(); let best = r, w = null; for (const p of people.list) { if (p.st === 'down' || !here(p)) continue; const d = Math.hypot(p.x - f.x, p.z - f.z); if (d < best && gameT - p.lastTalk > 3) { best = d; w = p; } } if (w && Math.random() < chance) { say(w, pickLine(cat, w.sex), 1); w.face = 2.5; }
+  const f = meP(); let best = r, w = null; for (const p of people.list) { if (p.st === 'down' || !here(p)) continue; const d = Math.hypot(p.x - f.x, p.z - f.z); if (d < best && gameT - p.lastTalk > 3) { best = d; w = p; } } if (w && Math.random() < chance) { say(w, pickLine(cat, w.sex, w), 1); w.face = 2.5; }
 }
-const nextLine = p => p.char ? p.char.lines[p.line++ % p.char.lines.length] : pickLine('idle', p.sex);
+const nextLine = p => p.char ? p.char.lines[p.line++ % p.char.lines.length] : pickLine('idle', p.sex, p);
 function idleCat() { if (hero.plave) return 'plavec'; const r = Math.random(); if (env.season === 'winter' && r < .4) return 'snow'; if (env.wet && env.season !== 'winter' && r < .4) return 'rain'; if (env.time === 'night' && r < .35) return 'night'; return 'idle'; }
 function updatePeople(dt) {
   gameT += dt; people.cool -= dt; const L = people.list, F = meP(), sp = Math.hypot(car.vx, car.vz), dirx = sp > .1 ? car.vx / sp : 0, dirz = sp > .1 ? car.vz / sp : 0; let n = 0; for (const p of L) if (!p.char && !p.room && !p.scn) n++;
@@ -2597,16 +2598,16 @@ function updatePeople(dt) {
     const lf = dx * s0 + dz * c0, lr = -dx * c0 + dz * s0, hit = Math.abs(lf) < car.P.hz + .3 && Math.abs(lr) < car.P.hx + .28;
     if (hit && p.st !== 'fly' && p.st !== 'down') {
       if (sp > 2.6) { p.st0 = p.char ? (p.char.libor ? 'libor' : 'stand') : 'walk'; if (p.scn && (p.st === 'browse' || p.st === 'play' || p.st === 'korzo')) p.scn0 = p.st; offence('Sražený chodec', 10); p.st = 'fly'; p.t = 0; const side = Math.sign(-dx * dirz + dz * dirx) || 1, v = Math.min(sp, 17); p.vx = dirx * v * .62 - dirz * side * -1.6; p.vz = dirz * v * .62 + dirx * side * -1.6; p.vy = 2.2 + v * .2; p.y = groundH(p.x, p.z); p.spin = 5 + v * .3; audio.burst(500, .25, .5); shake = Math.max(shake, .35); car.vx *= .97; car.vz *= .97; }
-      else { const sg = Math.sign(lr) || 1; p.x += -c0 * sg * dt * 2.4; p.z += s0 * sg * dt * 2.4; if (!hero.on && gameT - p.lastTalk > 6) say(p, pickLine('dodge', p.sex)); }
+      else { const sg = Math.sign(lr) || 1; p.x += -c0 * sg * dt * 2.4; p.z += s0 * sg * dt * 2.4; if (!hero.on && gameT - p.lastTalk > 6) say(p, pickLine('dodge', p.sex, p)); }
     }
-    if (hero.on && fd < 3.2 && !p.char && p.st === 'walk' && !p.gr) { p.gr = 1; if (Math.random() < .6) { say(p, pickLine('greet', p.sex)); p.face = 1.6; } }
-    if (hero.on && fd < .55 && p.st !== 'fly' && p.st !== 'down') { p.x += fx / (fd || 1) * dt * 2.2; p.z += fz / (fd || 1) * dt * 2.2; if (gameT - p.lastTalk > 4) { say(p, pickLine('bump', p.sex)); p.face = 2; } }
+    if (hero.on && fd < 3.2 && !p.char && p.st === 'walk' && !p.gr) { p.gr = 1; if (Math.random() < .6) { say(p, pickLine('greet', p.sex, p)); p.face = 1.6; } }
+    if (hero.on && fd < .55 && p.st !== 'fly' && p.st !== 'down') { p.x += fx / (fd || 1) * dt * 2.2; p.z += fz / (fd || 1) * dt * 2.2; if (gameT - p.lastTalk > 4) { say(p, pickLine('bump', p.sex, p)); p.face = 2; } }
     if (p.st === 'fly') { p.vy -= 12 * dt; p.x += p.vx * dt; p.z += p.vz * dt; p.y += p.vy * dt; p.fall = Math.min(1.5, p.fall + p.spin * dt); if (blockedAt(p.x, p.y + .5, p.z)) { p.x -= p.vx * dt * 2; p.z -= p.vz * dt * 2; p.vx *= -.3; p.vz *= -.3; } const g = groundH(p.x, p.z); if (p.y < g) { p.y = g; p.vy = 0; p.vx *= .82; p.vz *= .82; if (Math.hypot(p.vx, p.vz) < .4) { p.st = 'down'; p.t = 0; } } }
-    else if (p.st === 'down') { if (p.t > 1.6) { p.fall = Math.max(0, p.fall - dt * 2.2); if (p.fall === 0) { p.st = p.scn ? p.scn0 || 'stand' : 'back'; p.t = 0; p.face = 3; say(p, pickLine('hit', p.sex), 1); } } }
+    else if (p.st === 'down') { if (p.t > 1.6) { p.fall = Math.max(0, p.fall - dt * 2.2); if (p.fall === 0) { p.st = p.scn ? p.scn0 || 'stand' : 'back'; p.t = 0; p.face = 3; say(p, pickLine('hit', p.sex, p), 1); } } }
     else if (p.st === 'dodge' || p.st === 'flee') { p.x += p.vx * dt; p.z += p.vz * dt; moving = p.st === 'flee' ? 4.6 : 4; tyaw = Math.atan2(p.vx, p.vz); if (blockedAt(p.x, groundH(p.x, p.z) + .5, p.z) || (!volno(p.x, p.z) && volno(ox, oz))) { p.x -= p.vx * dt * 1.5; p.z -= p.vz * dt * 1.5; const a = Math.atan2(p.vx, p.vz) + (p.seed > 4.5 ? 1 : -1) * 1.4, v = Math.hypot(p.vx, p.vz); p.vx = Math.sin(a) * v; p.vz = Math.cos(a) * v; } if (p.t > (p.st === 'flee' ? 4 : .75)) { if (!p.scn) kTrase(p); p.st = p.scn ? p.scn0 || 'stand' : 'back'; p.t = 0; p.face = p.st0 ? 2 : 0; } }
     else {
       const ahead = dx * dirx + dz * dirz, lat = -dx * dirz + dz * dirx;
-      if (sp > 4.5 && ahead > 0 && ahead < 4 + sp * .85 && Math.abs(lat) < 1.8 && Math.random() < dt * 9) { if (p.scn && p.st !== 'stand') p.scn0 = p.st; p.st = 'dodge'; p.t = 0; const sg = Math.sign(lat) || 1, v = 3.6; p.vx = -dirz * sg * v; p.vz = dirx * sg * v; if (people.cool < 0 || d < 9) { say(p, pickLine('dodge', p.sex), 1); people.cool = 1.5; } }
+      if (sp > 4.5 && ahead > 0 && ahead < 4 + sp * .85 && Math.abs(lat) < 1.8 && Math.random() < dt * 9) { if (p.scn && p.st !== 'stand') p.scn0 = p.st; p.st = 'dodge'; p.t = 0; const sg = Math.sign(lat) || 1, v = 3.6; p.vx = -dirz * sg * v; p.vz = dirx * sg * v; if (people.cool < 0 || d < 9) { say(p, pickLine('dodge', p.sex, p), 1); people.cool = 1.5; } }
       else if (!hero.on && sp <= 4.5 && car.thr > 0 && car.gear > 0 && lf > 0 && lf < car.P.hz + 5.5 && Math.abs(lr) < 1.6 && p.st !== 'stand' && Math.random() < dt * 6) { if (p.scn) p.scn0 = p.st; p.st = 'dodge'; p.t = 0; const sg = Math.sign(lr) || 1; p.vx = -c0 * sg * 2.7; p.vz = s0 * sg * 2.7; }
       else if (p.ai) [moving, tyaw] = p.ai(p, dt); else if (p.st === 'browse' || p.st === 'play' || p.st === 'korzo') { if (p.face > 0) tyaw = toF; else [moving, tyaw] = lifeMove(p, dt); } else if (p.st === 'cross') [moving, tyaw] = crossMove(p, dt);
       else if (p.st === 'stand' || p.st === 'back') {
@@ -2617,13 +2618,13 @@ function updatePeople(dt) {
         const c = gameT % 32, m = c < 9 ? 'go' : c < 25 ? 'play' : 'drink'; p.mode = m; if (m === 'go' && p.face <= 0) { if (Math.abs(p.s - p.s0) > 20) p.dir = -Math.sign(p.s - p.s0); p.s += p.dir * 1.05 * dt; const q = loopAt(p.loop, p.s); p.x = damp(p.x, q[0], 6, dt); p.z = damp(p.z, q[1], 6, dt); moving = 1.05; tyaw = Math.atan2(q[2] * p.dir, q[3] * p.dir); } else tyaw = fd < 20 ? toF : p.yaw; if (fd < (hero.on ? 6 : 12) && sp < 4 && gameT - p.lastTalk > 10) { say(p, nextLine(p), 1); } audio.strumVol = m === 'play' ? clamp(1.1 - fd / 26, 0, 1) : 0; const wc = world.chars.find(w => w.name === 'Libor'); if (wc) { wc.x = p.x; wc.z = p.z; }
       } else if (p.face > 0) tyaw = toF;
       else {
-        const q0 = loopAt(p.loop, p.s + p.dir * 1.2); if (Math.hypot(q0[0] - car.x, q0[1] - car.z) < car.P.hz && sp < 2) { p.dir *= -1; if (gameT - p.lastTalk > 5 && fd < 8) say(p, pickLine('park', p.sex)); }
+        const q0 = loopAt(p.loop, p.s + p.dir * 1.2); if (Math.hypot(q0[0] - car.x, q0[1] - car.z) < car.P.hz && sp < 2) { p.dir *= -1; if (gameT - p.lastTalk > 5 && fd < 8) say(p, pickLine('park', p.sex, p)); }
         if (Math.random() < dt * .022) tryCross(p); const sto = VOZ.stuj(p, dt); if (!sto) { const o = p.par, r = o && o.st === 'walk' && o.loop === p.loop && o.dir === p.dir ? (o.s - p.s) * p.dir : 0; p.s += p.dir * p.spd * (Math.abs(r) < 9 ? 1 + clamp(r * .5, -.6, .6) : 1) * dt; } const q = loopAt(p.loop, p.s), of = p.off * q[4]; if (Math.hypot(q[0] - p.x, q[1] - p.z) > 1.7) { kTrase(p); p.st = 'back'; p.t = 0; } else { p.x = damp(p.x, q[0] + q[3] * of, 6, dt); p.z = damp(p.z, q[1] - q[2] * of, 6, dt); } moving = sto ? 0 : p.spd; tyaw = Math.atan2(q[2] * p.dir, q[3] * p.dir);
       }
     }
     if (p.x !== ox || p.z !== oz) hlidej(p, ox, oz, dt); VOZ.vytlac(p); p.yaw += wrapAngle(tyaw - p.yaw) * (1 - Math.exp(-9 * dt)); p.mv = damp(p.mv || 0, moving, 10, dt); p.ph += p.mv * dt * 3.3;
   }
-  if (people.cool < 0 && !inside) { people.cool = 1.3 + Math.random() * 2.4; const c = L.filter(p => !p.char && !p.room && p.st === 'walk' && Math.hypot(p.x - F.x, p.z - F.z) < (hero.plave ? 24 : hero.on ? 11 : 17) && gameT - p.lastTalk > 14); if (c.length && (hero.on || sp < 14)) { const w = c[Math.floor(Math.random() * c.length)]; say(w, pickLine(idleCat(), w.sex)); } }
+  if (people.cool < 0 && !inside) { people.cool = 1.3 + Math.random() * 2.4; const c = L.filter(p => !p.char && !p.room && p.st === 'walk' && Math.hypot(p.x - F.x, p.z - F.z) < (hero.plave ? 24 : hero.on ? 11 : 17) && gameT - p.lastTalk > 14); if (c.length && (hero.on || sp < 14)) { const w = c[Math.floor(Math.random() * c.length)]; say(w, pickLine(idleCat(), w.sex, w)); } }
   drawPeople(); updateBubbles(dt);
 }
 /* ---- Kreslení postav: kostra s klouby v loktech a kolenou ---- */
@@ -3266,7 +3267,7 @@ function kabatParts() {
    Trhy, dlaždiči, kolovrátkář, párkař, drožky, povozy s koňmi, holubi, děti.
    Výjevy se zalidní, až když je hráč nablízku, jinak nestojí žádný výkon.      */
 const LIVE = { sc: [], stalls: [], t: 0, talkT: 3, flocks: [], grind: null };
-const lifeLine = p => { if (p.cat === 'cop') return _pk(COP_L.idle); const b = LIVE.bag ??= {}, k = p.cat + p.sex, S = (LIFE[p.cat] || {})[p.sex]; if (!S) return pickLine('idle', p.sex); if (!b[k] || !b[k].length) b[k] = S.slice().sort(() => Math.random() - .5); return b[k].pop(); };
+const lifeLine = p => { if (p.cat === 'cop') return _pk(COP_L.idle); const b = LIVE.bag ??= {}, k = p.cat + p.sex, S = (LIFE[p.cat] || {})[p.sex]; if (!S) return pickLine('idle', p.sex, p); if (!b[k] || !b[k].length) b[k] = S.slice().sort(() => Math.random() - .5); return b[k].pop(); };
 const nearScene = (x, z, r) => LIVE.stalls.some(s => Math.hypot(s.x - x, s.z - z) < r + s.r);
 /* ---- předměty ---- */
 function lifeProps() {
@@ -3665,22 +3666,22 @@ const LIFEARM = {
 /* ============================== DĚNÍ NA VOLNÝCH MÍSTECH ==============================
    fotograf, loutkář, silák, kavárna, stěhování piana, brusič, šachisti, kaštany, čistič bot a kamelot */
 Object.assign(LIFE, {
-  fotograf: { m: ['Úsměv! Ne tolik, prasknul by mi objektiv.', 'Nehýbat! Ještě minutku. Nebo dvě.', 'Pán vzadu zase mrkl. Začínáme znovu.', 'Vyletí ptáček! Tedy, minule vyletěl.'] },
-  rodinka: { m: ['Už? Mně trne úsměv.', 'Zatáhl jsem břicho před pěti minutami. Pospěšte.', 'Hlavně ať je vidět klobouk.'], f: ['Karle, nekoukej na tu slečnu, koukej na ptáčka.', 'Tu fotku pošleme tetě. Ať pukne.', 'Stůjte rovně, stojí to čtyři koruny!'] },
-  loutkar: { m: ['Tydlidum, vašnosti! Kašpárek jde do světa!', 'Čert si přišel pro taxikáře. Neměl drobné.', 'Já jsem Kašpárek a tohle je ten druhý!', 'Kdo se nesměje, platí dvakrát!'] },
-  detiL: { f: ['Za tebou! Čert je za tebou!', 'Kašpárku, uteč!', 'Já vidím nohy toho pána!', 'Ještě jednou!'] },
-  silak: { m: ['Sto kilo! Ráno to bylo devadesát.', 'Dámy, omdlévat prosím doleva!', 'Zvedl jsem koně. Kůň byl proti.', 'Tohle zvedám před snídaní. Proto snídám pozdě.'] },
-  divak: { m: ['To je duté. Moje tchyně je těžší.', 'Tohle bych taky zvedl. Kdybych chtěl.', 'Ať zvedne nájem, to umí každý.'], f: ['Ten má ruce! Můj muž má taky ruce, ale v kapsách.', 'Pane, a skříň byste nám odnesl?', 'Jé, on snad praskne!'] },
-  cisnik: { m: ['Hned to bude! Hned je u nás čtvrt hodiny.', 'Káva s mlékem, káva bez mléka a káva bez kávy.', 'Platit, prosím? Teď jste si sotva sedli. Před hodinou.', 'Dortík je čerstvý. Včera taky byl.'] },
-  host: { m: ['Jedna káva, šest hodin sezení. Tomu říkám obchod.', 'V novinách píšou, že je dobře. Tak nevím.', 'Číšník mě viděl. Teď dělá, že ne.'], f: ['A ona mu řekla, že ten klobouk nebyl její!', 'Dám si jen kousek. Toho velkého.', 'Dívejte, zase jede ten blázen v tom autě.'] },
-  steh: { m: ['Říkal jsi přízemí! Páté patro není přízemí!', 'Pusť to! Ne teď!', 'Kdo hraje na piano, ať si ho nosí.', 'Mně se zdá, že ho nesu sám.', 'Doleva! Tvoje doleva! Ne, to druhé!'] },
-  stehPani: { f: ['Opatrně! To piano přežilo válku i mého muže!', 'Jestli ho odřete, budete na něj hrát, dokud to nesplatíte!', 'Že neumím hrát? To přece neznamená, že nepotřebuji piano!'] },
-  brusic: { m: ['Brousím nože, nůžky i jazyky!', 'Ostré jako tchynina poznámka. Další!', 'Prsty si počítejte před broušením i potom.'] },
-  sach: { m: ['Šach! Nebo mat? Počkejte, kdo je bílý?', 'Netlačte na mě, táhnu teprve od včerejška.', 'To byl kůň? Já myslel, že cukřenka.', 'Vzdejte se. Mám doma polévku.'] },
-  sachR: { m: ['Táhni věží! Já bych táhl věží.', 'Špatně. Oba hrajete špatně.', 'Radit se nesmí. Ale tím střelcem ne, prosím vás!'] },
-  kastan: { m: ['Kaštany! Pálí v ruce, hřejí v kapse!', 'Pečené kaštany! Ten černý je na štěstí.', 'Deset v kornoutu. Devět, když ochutnávám.'], f: ['Horké kaštany! Foukat zadarmo!', 'Kaštany! Lepší než rukavice!'] },
-  cistic: { m: ['Boty jak zrcadlo! Kdo se nerad vidí, neplatí.', 'Leštím boty i pověst. Pověst je dražší.', 'Tahle bota už viděla věci. A šlápla do nich.'] },
-  kamelot: { m: ['Zvláštní vydání! Nestalo se vůbec nic!', 'Večerní klep! Už od rána!', 'Taxikář zaparkoval správně! Svědkové v šoku!', 'Praha zítra! Počasí včera! Všechno za korunu!'] }
+  fotograf: { m: ['Úsměv prosím! Ne tolik, praskne mi vobjektiv.', 'Nehejbat! Eště minutku. Nebo dvě.', 'Pán vzadu zas mrknul. Tak znova vod začátku.', 'Vyletí ptáček! Teda, minule vyletěl.'] },
+  rodinka: { m: ['Už? Mně z toho úsměvu trne huba.', 'Zatáh jsem břicho před pěti minutama. Pospěšte si, prosím vás.', 'Hlavně ať je vidět ten klobouk.'], f: ['Karle, nekoukej na tu slečnu, koukej na ptáčka.', 'Tu fotografii pošlem tetě. Ať pukne.', 'Stůjte rovně, stojí to čtyry koruny!'] },
+  loutkar: { m: ['Tydlidum, vašnosti! Kašpárek de do světa!', 'Čert si přišel pro šoféra. Neměl drobný.', 'Já jsem Kašpárek, a tohle je ten druhej!', 'Kdo se nesměje, ten platí dvakrát!'] },
+  detiL: { f: ['Kašpárku, za tebou! Čert je za tebou!', 'Uteč, Kašpárku, rychle uteč!', 'Jé, já vidím nohy toho pána!', 'Eště jednou! Prosím, eště jednou!'] },
+  silak: { m: ['Metrák! Ráno to bylo devadesát kilo.', 'Dámy, omdlévat prosím doleva!', 'Zved jsem koně. Kůň byl proti.', 'Tohle zvedám před snídaní. Proto snídám až v poledne.'] },
+  divak: { m: ['To je dutý. Moje tchyně je těžší.', 'Tohle bych taky zved. Dyby se mi chtělo.', 'Ať zvedne nájem, to umí kdejakej domácí.'], f: ['Panečku, ten má ruce! Můj muž má taky ruce, ale v kapsách.', 'Pane, a skříň byste nám odnesl?', 'Jemináčku, von snad praskne!'] },
+  cisnik: { m: ['Hned to bude, prosím! Hned je u nás čtvrt hodiny.', 'Káva s mlíkem, káva bez mlíka a káva bez kávy.', 'Platit, prosím? Dyť jste si sotva sedli. Před hodinou.', 'Dortík je čerstvej. To byl včera taky.'] },
+  host: { m: ['Jedno kafe, šest hodin sezení. Tomu říkám vobchod.', 'V novinách píšou, že je dobře. No, tak nevím.', 'Pan vrchní mě viděl. Teď dělá, že ne.'], f: ['A vona mu řekla, že ten klobouk nebyl její!', 'Dám si jen kousek. Toho velkýho.', 'Koukejte, zas jede ten blázen v tom auťáku.'] },
+  steh: { m: ['Říkals přízemí! Pátý patro není přízemí!', 'Tak už to pusť! Počkej, ne teď!', 'Kdo na piano hraje, ten ať si ho nosí.', 'Poslouchej, mně se zdá, že ho nesu sám.', 'Doleva! Tvoje doleva! Ne, to druhý!'] },
+  stehPani: { f: ['Vopatrně! To piano přežilo válku i mýho muže!', 'Jesli ho vodřete, budete na něj hrát, dokud to nesplatíte!', 'Že neumím hrát? To přece neznamená, že nepotřebuju piano!'] },
+  brusic: { m: ['Brousím nože, nůžky, jazyky!', 'Vostrý jak tchynina poznámka. Další!', 'Prsty si račte spočítat před broušením i potom.'] },
+  sach: { m: ['Šach! Nebo mat? Počkejte, kdo je bílej?', 'Netlačte na mě, táhnu teprv vod včerejška.', 'To byl kůň? Já myslel, že je to cukřenka.', 'Tak se vzdejte, člověče. Mně doma stydne polívka.'] },
+  sachR: { m: ['Táhni věží! Já bych táh věží.', 'Špatně. Voba hrajete špatně.', 'Radit se nesmí. Ale tím střelcem ne, prosím vás!'] },
+  kastan: { m: ['Kaštany! Pálej v ruce, hřejou v kapse!', 'Pečený kaštany! Ten černej je pro štěstí.', 'Deset v kornoutu. Devět, dyž vochutnávám.'], f: ['Horký kaštany! Foukání zadarmo!', 'Kaštany! Lepší než rukavice!'] },
+  cistic: { m: ['Boty jak zrcadlo! Kdo se nerad vidí, ten neplatí.', 'Leštím boty i pověst. Ta pověst je dražší.', 'Tahle bota už viděla věcí. A do všech šlápla.'] },
+  kamelot: { m: ['Zvláštní vydání! Nestalo se vůbec nic!', 'Kupte si Večerní klep! Už vod rána!', 'Šofér zaparkoval správně! Svědkové vomdleli!', 'Praha zejtra! Počasí včera! Všecko za korunu!'] }
 });
 Object.assign(LIFEARM, {
   cinka: (s, T) => { const k = DENI.zdvih(T); return [lerp(-.5, -2.95, k), lerp(-2.15, -.2, k), .16 * s, 0]; }, tlaci: s => [-1.25, -.35, .1 * s, 0], brousi: (s, T) => [-.8 + Math.sin(T * 3) * .05, -.75, .02 * s, -.3 * s], premysli: (s, T) => s < 0 ? (Math.sin(T * .37) > .7 ? [-1.05, -.35, -.05, .2] : [-.95, -2.0, .1, .45]) : [-.7, -1.0, .1, -.5],
@@ -3731,7 +3732,7 @@ const DENI = {
       loutky: () => this.plat(1, 'Kapsa je prázdná. Kašpárek vás stejně pozdravil.', () => { ok(_pk(['Kašpárek se vám uklonil. Čert taky, ale nerad.', 'Kašpárek vám složil básničku. Rýmuje se tam „taxi“ a „praxi“.'])); }),
       kastany: () => this.plat(2, 'Na kaštany nemáte. Vůně je zdarma.', () => ok(_pk(['Kaštany pálí jako čert. Ale dobrý čert.', 'Jedenáct kaštanů! Prodavač se přepočítal a trápí ho to.']))),
       kava: () => this.plat(2, 'Číšník se podíval na vaši peněženku a pak jinam.', () => ok(_pk(['Káva je silná. Probudila vás i vašeho dědečka.', 'Číšník vám přinesl cizí kávu. Byla lepší.']))),
-      foto: () => { audio.click && audio.click(); ok(_pk(['Teď jste na rodinném portrétu Vomáčkových. Napořád.', 'Cvak! Teta z Kolína se bude ptát, kdo jste.']), 4); if (p) say(p, 'Pane! Teď jste tam taky!', 1); },
+      foto: () => { audio.click && audio.click(); ok(_pk(['Teď jste na rodinném portrétu Vomáčkových. Napořád.', 'Cvak! Teta z Kolína se bude ptát, kdo jste.']), 4); if (p) say(p, 'Pane, co děláte? Teď jste tam taky!', 1); },
       silak: () => { S.cek = gameT + 30; if (Math.random() < .35) { TAXI.cash += 3; saveTaxi(); audio.cash && audio.cash(); ok('Zvedl jste ji! Diváci hodili tři koruny a silák se urazil.', 5); } else ok(_pk(['Činka se nepohnula. Něco ve vašich zádech ano.', 'Zvedl jste obočí. Diváci tleskali i tomu.']), 2); if (p) say(p, 'To chce snídat vajíčka, mladej!', 1); },
       klavir: () => { S.cek = gameT + 240; fadeTo(() => { TAXI.cash += 4; saveTaxi(); audio.cash && audio.cash(); ok('Popošli jste s pianem o metr. A pak o metr zpátky. Paní dala čtyři koruny.', 6); S.cek = gameT + 240; }); },
       sachy: () => ok(_pk(['Poradil jste. Oba hráči na vás teď koukají stejně ošklivě.', 'Dobrý tah! Bohužel to byla dáma toho druhého.', 'Prý se tu radí jen za korunu. Vám, ne jim.'])),
@@ -3876,12 +3877,12 @@ function copsTick(dt) {
 const STRAZ = {
   on: null, ukol: null, omluv: -9e9, vymluv: -9e9,
   V: [ // výmluva, na co sedí, co na ni strážník
-    ['Vezu ženu do porodnice.', /Náraz|Rychl|Únik/, 'A kde ji máte? … Aha. Tak ať je to aspoň kluk. Jeďte!', 'Rodící vozíte v kufru? Pokuta. A gratuluju.'],
-    ['Ta lampa tam včera nestála.', /zařízení|Náraz/, 'To je fakt. Včera stála rovně. Jeďte, než si to rozmyslím.', 'Stojí tu od roku osmdesát sedm. Na rozdíl od vás.'],
-    ['Pan ministr spěchá, jedu pro něj.', /Rychl|Únik|Kradené/, 'Pan ministr? Proboha, tak na co čekáte!', 'Pan ministr stojí támhle na zastávce. Taky se směje.'],
-    ['Chodec skočil první, já jen uhýbal.', /chodec|Náraz/, 'Toho znám, ten skáče každé úterý. Můžete jet.', 'Uhýbal jste na chodník. Zajímavá škola.'],
-    ['To auto mi půjčil švagr.', /Kradené/, 'Švagr… Mám taky takového. Upřímnou soustrast, jeďte.', 'Ten švagr stojí za mnou a volá policii.'],
-    ['Zkoušel jsem brzdy. Nefungují.', /Náraz|zařízení|chodec|Rychl/, 'Aspoň jste upřímný. Rychle do dílny a pomalu tam!', 'Tak to zkusíme, jestli funguje peněženka.']
+    ['Vezu ženu do porodnice.', /Náraz|Rychl|Únik/, 'A kdepak ji máte? Aha. No, tak ať je to aspoň kluk. Jeďte.', 'Rodící vozíte v kufru? Pokuta. A gratuluju.'],
+    ['Ta lampa tam včera nestála.', /zařízení|Náraz/, 'To je fakt, včera stála rovně. Jeďte, než si to rozmyslím.', 'Ta lampa tu stojí vod roku osmdesát sedm, vážený. Na rozdíl vod vás.'],
+    ['Pan ministr spěchá, jedu pro něj.', /Rychl|Únik|Kradené/, 'Pan ministr? Propánakrále, tak na co čekáte!', 'Pan ministr stojí tamhle na zastávce. Taky se směje.'],
+    ['Chodec skočil první, já jen uhýbal.', /chodec|Náraz/, 'Toho znám, ten skáče každej úterek. Můžete jet.', 'Uhejbal jste na trotoár. Zajímavá škola.'],
+    ['To auto mi půjčil švagr.', /Kradené/, 'Švagr? Takovýho mám taky. Upřímnou soustrast, jeďte.', 'Ten švagr stojí za mnou a volá policii.'],
+    ['Zkoušel jsem brzdy. Nefungují.', /Náraz|zařízení|chodec|Rychl/, 'No, aspoň jste upřímnej. Rychle do dílny, a pomalu tam!', 'Tak to zkusíme, jesli funguje aspoň portmonka.']
   ],
   D: { 'Sražený chodec': 1.5, 'Kradené auto': 2 },
   jde() { return !!this.on && this.on.st !== 'zpet'; },
@@ -3914,19 +3915,19 @@ const STRAZ = {
   rec() {
     const o = this.on; o.p.yaw = Math.atan2(me().x - o.p.x, me().z - o.p.z); o.p.mv = 0; drawPeople(); this.zaber(); say(o.p, _pk(COP_L.fine), 3); const dl = this.omluv > gameT - 480, zam = STORY.cur || TAXI.ride || SQ.cur || RACE.on || this.ukol || JOB.st !== 'idle' && JOB.id !== 'taxi';
     openDlg({ t: 'Silniční kontrola', s: `${o.d}. Strážník olízl tužku a napsal ${kc(o.pok)}.`, items: () => o.vym ? o.vym : [
-      { n: 'Zaplatit pokutu', d: TAXI.cash < o.pok ? 'Na to teď nemáte.' : 'Poctivě a rychle.', p: kc(o.pok), off: TAXI.cash < o.pok, f: () => this.plat(o.pok, 'Děkuji. Praha vám za to koupí novou lampu.') },
+      { n: 'Zaplatit pokutu', d: TAXI.cash < o.pok ? 'Na to teď nemáte.' : 'Poctivě a rychle.', p: kc(o.pok), off: TAXI.cash < o.pok, f: () => this.plat(o.pok, 'Děkuju. Praha vám za to koupí novou lampu.') },
       { n: 'Odpracovat si ji', d: zam ? 'Teď máte rozdělanou jinou práci.' : 'Rozvezete za strážníka dvě obsílky.', off: !!zam, f: () => this.odpracuj() },
       { n: 'Vymluvit se', d: 'Když to vyjde, je to zadarmo. Když ne, je to dražší.', f: () => { const L = this.V.slice().sort(() => Math.random() - .5), h = L.find(q => q[1].test(o.d)), T = [h || L[0], ...L.filter(q => q !== h)].slice(0, 3).sort(() => Math.random() - .5); o.vym = T.map(q => ({ n: q[0], d: '', f: () => this.vymluva(q) })); DLG.s = 'Strážník čeká. Co mu řeknete?'; drawDlg(); } },
       { n: 'Omluvit se', d: dl ? 'Omlouval jste se před chvílí. Podruhé to má menší váhu.' : 'Klobouk dolů a upřímný pohled.', f: () => this.omluva(dl) }
-    ], end: () => { if (this.on === o && o.st === 'mluvi') this.plat(Math.min(o.pok, TAXI.cash), 'Mlčení beru jako souhlas.'); } });
+    ], end: () => { if (this.on === o && o.st === 'mluvi') this.plat(Math.min(o.pok, TAXI.cash), 'Mlčení beru za souhlas, vážený.'); } });
   },
   hotovo(text, zprava) { // rozloučí se, vrátí se do auta a odjede
     const o = this.on; if (!o || o.st === 'zpet') return; o.st = 'zpet'; o.t = 0; const c = o.c, s = Math.sin(c.yaw), k = Math.cos(c.yaw), e = Math.sign(-(o.p.x - c.x) * k + (o.p.z - c.z) * s) || 1; o.zx = c.x - k * e * (c.P.hx + .45); o.zz = c.z + s * e * (c.P.hx + .45); LIVE.copT = gameT + 40; ACT.heat = 0; if (DLG) closeDlg(); vox.hush(); rec.until = 0; say(o.p, text, 3); toast(zprava, 5); saveTaxi();
   },
   plat(k, text) { const z = Math.min(TAXI.cash, k); TAXI.cash -= z; if (z) audio.cash(); this.hotovo(text, z ? `Pokuta ${kc(z)} zaplacena.` : 'V kapse nic. Strážník to vzdal.'); },
   vymluva(q) { const o = this.on, sed = q[1].test(o.d), pr = clamp((sed ? .72 : .3) + (EXT.pov || 0) * .02 - (o.l - 1) * .12 - (this.vymluv > gameT - 600 ? .2 : 0), .08, .9); this.vymluv = gameT; if (Math.random() < pr) { addXp(6, 'výmluva'); this.hotovo(q[2], 'Prošlo to. Bez pokuty.'); } else { povest(-1); this.plat(Math.round(o.pok * 1.5 / 5) * 5, q[3]); } },
-  omluva(dl) { const o = this.on; this.omluv = gameT; if (dl) { this.plat(o.pok, 'Jednu omluvu už od vás dnes mám. Teď ještě ty koruny.'); return; } povest(1); if (o.l < 2 && !this.D[o.d]) this.hotovo('No, slušný člověk. Pro dnešek napomenutí a jeďte pomalu.', 'Napomenutí. Bez pokuty.'); else this.plat(Math.round(o.pok / 2 / 5) * 5, 'Omluva se přijímá. Polovinu za ni sleva.'); },
-  odpracuj() { const o = this.on; this.ukol = { i: 0, n: 2, t: 420, pok: o.pok, q: null }; this.hotovo('Tady jsou dvě obsílky. Lidé z nich radost mít nebudou.', 'Rozvezte dvě obsílky do sedmi minut a pokuta padá.'); this.dalsi(); },
+  omluva(dl) { const o = this.on; this.omluv = gameT; if (dl) { this.plat(o.pok, 'Jednu omluvu už vod vás dneska mám. Teď eště ty koruny.'); return; } povest(1); if (o.l < 2 && !this.D[o.d]) this.hotovo('No vida, slušnej člověk. Pro dnešek napomenutí, a jeďte pomalu.', 'Napomenutí. Bez pokuty.'); else this.plat(Math.round(o.pok / 2 / 5) * 5, 'Omluva se přijímá. A máte za ni půlku dolů.'); },
+  odpracuj() { const o = this.on; this.ukol = { i: 0, n: 2, t: 420, pok: o.pok, q: null }; this.hotovo('Tady jsou dvě vobsílky. Lidi z nich radost mít nebudou.', 'Rozvezte dvě obsílky do sedmi minut a pokuta padá.'); this.dalsi(); },
   dalsi() { const U = this.ukol; let q = null; for (let n = 0; n < 20 && !q; n++) { const s = farSpot(140, 480); if (s && navSnap(s[0], s[1], 6) >= 0 && pointInPoly(BOUND, s[0], s[1])) q = s; } if (!q) q = farSpot(80, 900); U.q = q; U.ul = streetAt(q[0], q[1]); setGoal(q[0], q[1], `Obsílka ${U.i + 1} ze ${U.n}: ${U.ul}`, 'policie'); },
   prace(dt) {
     const U = this.ukol, F = me(); if (state !== 'play') return; if (STORY.cur) { this.ukol = null; if (NAV.goal && NAV.goal.kind === 'policie') clearGoal(); return; } U.t -= dt; if (U.t <= 0) { this.ukol = null; if (NAV.goal && NAV.goal.kind === 'policie') clearGoal(); const z = Math.min(TAXI.cash, U.pok); TAXI.cash -= z; saveTaxi(); toast(`Obsílky nedorazily. Pokuta ${kc(z)} stržena.`, 5); return; }
@@ -4216,9 +4217,9 @@ function shopPub(id = 'hospoda') { let piv = 0;
 }
 // věty, které se hodí říct jen jednou za hru; pak už rybář střídá ostatní
 const RYBAR = {
-  chytil: ['Berte. Než si to ta ryba rozmyslí.', 'Slušný kousek. Já v jeho letech taky zabral na žížalu.', 'Vidíte, trpělivost. A trocha žížaly.', 'Tu znám. Loni mi utrhla vlasec.', 'Pěkná. Manželce řekněte, že byla dvakrát větší.', 'Tak vy to snad umíte!', 'Změřit, zvážit a mlčet, kde to bylo.', 'Dobrá ruka. Zítra tu bude půl Smíchova.'],
-  utekla: ['Nevadí. Řeka je dlouhá a ryba taky někdy zblbne.', 'Moc rychle. Ryba má ráda, když se na ni čeká.', 'To se stane. Mně se to stává od roku devatenáct.', 'Zase nic. Aspoň jsme na vzduchu.', 'Vlasec chce cit, ne sílu. Jako tchyně.'],
-  bota: ['Bota! Levá. Tu pravou mám doma já.', 'Další bota. Ševci by tu zbohatli.', 'To není ryba, to je obuv.'],
+  chytil: ['Berte. Než si to ta ryba rozmyslí.', 'Slušnej kousek. Já v jeho letech taky zabral na žížalu.', 'No vidíte, trpělivost. A trocha žížaly.', 'Tu znám. Ta mi loni utrhla vlasec.', 'Pěkná. Doma řekněte, že byla dvakrát větší.', 'Heleďme, tak vy to snad umíte!', 'Změřit, zvážit a mlčet, kde to bylo.', 'Dobrá ruka. Zejtra tu bude půlka Smíchova.'],
+  utekla: ['Nevadí. Řeka je dlouhá a ryba taky někdy zblbne.', 'Moc rychle. Ryba má ráda, dyž se na ni čeká.', 'To se stane. Mně se to stává vod roku devatenáct.', 'Zas nic. No, aspoň jsme na vzduchu.', 'Vlasec chce cit, a ne sílu. Jako tchyně.'],
+  bota: ['Bota! Levá. Tu pravou mám doma já.', 'Další bota. Švec by tu zbohatnul.', 'Tak to není ryba, vážený. To je vobuv.'],
   rekni(co) { const R = EXT.receno ||= {}, k = co === 'chytil' ? 'rybaA' : co === 'utekla' ? 'rybaB' : null; if (k && !R[k]) { R[k] = 1; sideSay(k); return; } if (co === 'utekla' && Math.random() < .4) return; sideSay('ryba', 3, _pk(this[co])); }
 };
 const sideP = {}, sideSay = (k, pr = 3, jine) => { const [v, t0] = SIDE_L[k], t = jine || t0; if (/^(oko|koul|vedle|sliv|utop|lod|strel|flas)/.test(k) && slysel(t, 420)) return; const F = me(), p = SQ.npc[v] || (sideP[v] ||= { sex: /pani|bozena|babicka/.test(v) ? 'f' : 'm', vk: v, nm: '', far: true, vr: 1, lastTalk: -99, talk: 0, h: 1, room: 'eter' }); if (p.far) { p.x = F.x; p.z = F.z; } if (state !== 'play') { vox.hush(); rec.until = 0; } say(p, t, pr); };
@@ -5933,7 +5934,7 @@ const PALIVO = {
    Komu dojde benzin, u toho do chvilky někdo zastaví. Úplnou náhodou má kanystr a úplnou náhodou stojí čtyřikrát tolik. */
 const NAHODA = Object.assign(Object.create(STRAZ), {
   on: null, ck: 0, kl: 0, VOZY: [['hanspaul', '#5a4a34'], ['sarka', '#3f5a44'], ['blecha', '#7a5a3a']],
-  L: { ahoj: ['To je náhoda! Zrovna vezu kanystr. Úplnou náhodou.', 'Copak, došlo? Mně taky jednou. Od té doby jich vozím šest.', 'Vidím, že stojíte. Já zase vidím příležitost. Totiž kamaráda v nouzi.'], ano: ['Děkuji. A u pumpy o mně ani slovo, jsou žárliví.', 'S vámi je radost obchodovat. Hlavně pro mě.'], ne: ['Jak chcete. Pumpa je kousek, asi dva kilometry do kopce.', 'Nevadí. Já tu ještě jednou úplně náhodou pojedu.'], smlA: ['Vy jste mě obral! Dobře, po třech korunách. Mám děti a dva domy.'], smlB: ['Smlouvat? Teď je to za pět. Benzin slyšel, že ho chcete.'], dluh: ['Napíšu si vás. Mám na to celý sešit a jednoho silného bratra.'] },
+  L: { ahoj: ['No to je náhoda! Zrovna vezu kanystr. Úplnou náhodou.', 'Copak, došlo? Mně taky jednou. Vod tý doby jich vozím šest.', 'Koukám, že stojíte. A já zas vidím příležitost. Totiž, kamaráda v nouzi.'], ano: ['Děkuju pěkně. A u pumpy vo mně ani slovo, jsou žárliví.', 'S váma je radost vobchodovat. Hlavně pro mě.'], ne: ['Jak je libo. Pumpa je kousek, takový dva kiláky do kopce.', 'Nevadí. Já tu eště jednou úplnou náhodou pojedu.'], smlA: ['Vy jste mě vobral! No dobře, po třech korunách. Mám děti a dva baráky.'], smlB: ['Smlouvat? Teď je to za pětku. Benzin slyšel, že ho chcete.'], dluh: ['Napíšu si vás. Mám na to celej sešit, a jednoho silnýho bráchu.'] },
   jde() { return !!this.on; },
   zacni() {
     const F = me(), pesky_ = Math.random() < .35; let c = null; if (!pesky_) for (let n = 0; n < 30 && !c; n++) { const l = TRAF.lanes[Math.floor(Math.random() * TRAF.lanes.length)], i = Math.floor(Math.random() * (l.p.length - 1)), [x, z] = l.p[i], d = Math.hypot(x - F.x, z - F.z); if (d < 60 || d > 170 || inView(x, z) && d < 120 || TRAF.dyn.some(o => Math.hypot(o.x - x, o.z - z) < 9)) continue; const r = routeOf(x, z, F.x, F.z); if (!r || r.length > 260) { n += 9; continue; } const [m, col] = this.VOZY[Math.floor(Math.random() * 3)]; c = ownCar(m, col, x, z, Math.atan2(r[2][0] - x, r[2][1] - z), { path: r, u: 0, v: 5, drive: (q, dt) => this.jizda(q, dt) }); }
@@ -5971,9 +5972,9 @@ addEventListener('keydown', e => { if (e.code === 'KeyG' && state === 'play' && 
 const REKA = {
   zima: false, hot: false, P: [], T: 0, KL: LEDU.uRi.value, DI: LEDU.uDi.value,
   L: {
-    brusl: ['Pozor, brzdit umím jenom o sníh!', 'Loni mrzlo víc. Loni bylo všechno víc.', 'Křivule mi utáhl kovář, ty vydrží i potopu.', 'Ještě kolečko a jdu na punč. To říkám od rána.', 'Kdo nespadl, ten nebruslil.'], pad: ['Led je letos tvrdší než loni!', 'Nic se nestalo! Sedím schválně.', 'Au. Ale elegantně, že?'],
-    kluci: ['Přihraj! Přihraj, nemehlo!', 'Puk je krabička od leštidla, tak opatrně!', 'Gól! Neplatí, brána odjela!'], led: ['Tahle kra půjde rovnou do pivovaru.', 'V létě si na ni ještě vzpomenete, až vám budou točit studené.', 'Čtyřicet čísel! Takový led by unesl i tchyni.', 'Řež rovně, Tondo, to není štrúdl!'],
-    privoz: ['Nastupovat, dokud voda teče!', 'Most je zadarmo, ale já vám u toho povím vtip.', 'Držte si klobouk, vítr je tu taky pasažér.', 'Vozím lidi třicet let a ještě jsem žádného nevytopil. Jen jednoho namočil.'], vor: ['Z drogy! Vory nebrzdí!', 'Jedeme až do Hamburku! Teda když nepropijeme vesla.', 'Ahoj lidi, od Budějovic!']
+    brusl: ['Pozor, já umím brzdit jen vo sníh!', 'Loni mrzlo víc. Loni bylo všecko víc.', 'Brusle mi utáh kovář, ty vydržej i potopu.', 'Eště kolečko a jdu na punč. To říkám vod rána.', 'Ale to nic není. Kdo nespad, ten nebruslil.'], pad: ['Letos je led ňákej tvrdší než loni!', 'Nic se nestalo! Já tu sedím schválně.', 'Au. Ale viděli jste to? Elegantně, že jo?'],
+    kluci: ['Přihraj! Tak přihraj, nemehlo!', 'Puk je krabička vod leštidla, tak s citem!', 'Gól! Neplatí, brána vodjela!'], led: ['Tahle kra pude rovnou do pivovaru.', 'V létě si na ni vzpomenete, až vám budou točit studený.', 'Čtyrycet čísel! Takovej led by unes i tchyni.', 'Řež rovně, Tondo, dyť to není štrúdl!'],
+    privoz: ['Nastupovat, dokud voda teče!', 'Most je zadarmo, ale já vám u toho povím vtip.', 'Držte si klobouk, vítr je tu taky pasažér.', 'Vozím lidi třicet let a eště jsem nikoho nevytopil. Jen jednoho namočil.'], vor: ['Pozor tam dole, z cesty! Vory nebrzděj!', 'Jedem až do Hamburku! Teda jesli nepropijem vesla.', 'Nazdar lidi, my jsme vod Budějovic!']
   },
   clovek(o) { return { skin: _pk(SKIN), yaw: 0, ph: Math.random() * 6, mv: 0, fall: 0, seed: Math.random() * 9, lastTalk: -99, st: 'stand', h: .96 + Math.random() * .1, sex: 'm', hat: 'cap', hatCol: _pk(['#3a322a', '#5a5046', '#7a2f2a', '#2c3a4a']), coat: _pk(o.sex === 'f' ? COATS_F : COATS_M), leg: _pk(['#2c2824', '#3a3a42', '#4a4034']), hair: _pk(HAIRS), x: 0, z: 0, ...o }; },
   rekni(p, k, d = 13, c = 24) { const F = me(); if (gameT - p.lastTalk < c || Math.hypot(p.x - F.x, p.z - F.z) > d || state !== 'play') return; p.cat = 'reka'; say(p, _pk(this.L[k]), 1); p.lastTalk = gameT; },
@@ -6154,7 +6155,7 @@ const KOPANA = {
 /* ============================== PLAVÁNÍ ============================== */
 const VODA = {
   mok: 0,
-  L: [DALSI_L.pl0, DALSI_L.pl1, DALSI_L.pl2, ...['Prsa. Nejstarší styl. A taky jediný, který umím.', 'Devět stupňů. Strýc Alois by řekl, že je to na nervy.', 'Hlavně nepít. Nad námi je celá Šumava.', 'Tudy ještě žádný taxík nejel.', 'Kapr. Doufám, že to byl kapr.', 'Boty mám plné Vltavy. Aspoň si je nemusím mýt.', 'Kdyby mě teď viděla paní Zemanová, zapíše to do knihy jízd.', 'Proud mě nese k jezu. To je od něj pozorné.'].map(t => ['hrdina', t])],
+  L: [DALSI_L.pl0, DALSI_L.pl1, DALSI_L.pl2, ...['Prsa. Nejstarší styl. A taky jedinej, co umím.', 'Devět stupňů. Strejc Alois by řek, že je to dobrý na nervy.', 'Hlavně tu vodu nepít. Nad náma je celá Šumava.', 'Tak tudy eště žádnej taxík nejel.', 'To byl kapr. Doufám, že to byl kapr.', 'Boty mám plný Vltavy. Aspoň si je nemusím pucovat.', 'Kdyby mě teď viděla paní Zemanová, hned mi zvedne nájem.', 'Proud mě nese k jezu. No to je vod něj pozorný.'].map(t => ['hrdina', t])],
   brod(r = 2.6) { let b = null; for (let a = 0; a < 16; a++) for (let d = .8; d <= r; d += .45) { const x = hero.x + Math.cos(a * .3927) * d, z = hero.z + Math.sin(a * .3927) * d; if (rawSurf(x, z) === 3 && boundIn(x, z, 6) && OSTR.y(x, z) === null && (!onBridge(x, z) || onBridge(hero.x, hero.z)) && (!b || d < b[2])) b = [x, z, d]; } if (!b) return null; const e = [(b[0] - hero.x) / b[2], (b[1] - hero.z) / b[2]]; for (const od of [4.2, 2.4, 0]) for (let d = b[2] + .6; d < b[2] + (od ? 9 : 7); d += .5) { const x = hero.x + e[0] * d, z = hero.z + e[1] * d; if (this.volnaVoda(x, z, od) && rawSurf(x, z) === 3 && !onBridge(x, z, .8) && !blockedAt(x, waterY(x, z) + .4, z) && rawSurf(x + e[0], z + e[1]) === 3) return [x, z]; } return null; },
   volnaVoda(x, z, r) { for (let a = 0; r && a < 12; a++) if (rawSurf(x + Math.cos(a * .5236) * r, z + Math.sin(a * .5236) * r) !== 3) return false; return true; }, // ať se neskáče pod zeď nábřeží
   breh(r = 3.4) { let b = null; for (let a = 0; a < 20; a++) for (let d = .6; d <= r + 1.6; d += .4) { const x = hero.x + Math.cos(a * .314) * d, z = hero.z + Math.sin(a * .314) * d; if (![1, 2, 4].includes(rawSurf(x, z)) || ![1, 2, 4].includes(rawSurf(x + Math.cos(a * .314) * .6, z + Math.sin(a * .314) * .6)) || onBridge(x, z, .3) || OSTR.y(x, z) !== null || inHouse(x, z) || blockedAt(x, baseH(x, z) + .6, z) || !boundIn(x, z, 3)) continue; if (!b || d < b[2]) b = [x, z, d]; } return b && b[2] <= r + 1.6 ? b : null; },
@@ -6757,7 +6758,7 @@ function exitCar() {
   hero.on = true; hero.vy = 0; hero.st = 'walk'; hero.fall = 0; hero.yaw = footYaw = car.yaw; hero.mv = 0; car.col = addCollider(rectPoly(car.x, car.z, car.P.hx * 2 - .1, car.P.hz * 2 - .1, car.yaw), car.y + 1.7, { mine: true }); audio.door(); setHud();
 }
 function enterCar(v) { // v = vlastní auto, nebo zaparkované
-  if (v && v.pr) { { const q = v.pr, sv = q.ims.map(([im, i]) => { const m = new THREE.Matrix4(); im.getMatrixAt(i, m); return [im, i, m]; }); undo.push(() => { for (const [im, i, m] of sv) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; } q.carCol.off = false; world.parked.push(v); }); } const old = car, oldM = carMesh, pr = v.pr, Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const [im, i] of pr.ims) { im.setMatrixAt(i, Z); im.instanceMatrix.needsUpdate = true; } pr.carCol.off = true; world.parked.splice(world.parked.indexOf(v), 1); world.myCars.push({ car: old, mesh: oldM }); makeCar(v.id, pr.col); car.place(pr.x, pr.z, pr.yaw); interpolate(1); react('crash', 12, 0); const w = people.list.find(p => here(p) && Math.hypot(p.x - car.x, p.z - car.z) < 16 && !p.char); if (w) { say(w, ['Hej! To je automobil pana doktora!', 'Zloděj! …Tedy pardon, jen tak vypadáte.', 'Tak se to dělá, mladý pane. S noblesou.', 'Vám to půjčil? Mně nepůjčí ani paraple.'][Math.floor(Math.random() * 4)], 1); w.face = 3; } }
+  if (v && v.pr) { { const q = v.pr, sv = q.ims.map(([im, i]) => { const m = new THREE.Matrix4(); im.getMatrixAt(i, m); return [im, i, m]; }); undo.push(() => { for (const [im, i, m] of sv) { im.setMatrixAt(i, m); im.instanceMatrix.needsUpdate = true; } q.carCol.off = false; world.parked.push(v); }); } const old = car, oldM = carMesh, pr = v.pr, Z = new THREE.Matrix4().makeScale(0, 0, 0); for (const [im, i] of pr.ims) { im.setMatrixAt(i, Z); im.instanceMatrix.needsUpdate = true; } pr.carCol.off = true; world.parked.splice(world.parked.indexOf(v), 1); world.myCars.push({ car: old, mesh: oldM }); makeCar(v.id, pr.col); car.place(pr.x, pr.z, pr.yaw); interpolate(1); react('crash', 12, 0); const w = people.list.find(p => here(p) && Math.hypot(p.x - car.x, p.z - car.z) < 16 && !p.char); if (w) { say(w, ['Hej! To je automobil pana doktora!', 'Zloděj! Teda pardon, jen tak vypadáte.', 'Tak se to dělá, mladej pane. S noblesou.', 'Von vám to pučil? Mně nepučí ani paraple.'][Math.floor(Math.random() * 4)], 1); w.face = 3; } }
   else if (v && v.car) { world.myCars.splice(world.myCars.indexOf(v), 1); world.myCars.push({ car, mesh: carMesh }); car = v.car; carMesh = v.mesh; }
   if (car.col) { car.col.off = true; car.col = null; } hero.on = false; if (hero.hat !== EXT.hat) { dress(); toast('Klobouk ležel na sedadle.'); } camYaw = car.yaw; mYaw = 0; audio.door(); toast(car.P.name); marks.last.fill(null); setHud();
 }
@@ -6817,7 +6818,7 @@ function footTick(dt) {
   // co je po ruce
   near1 = null; let best = 9; const c = (d, o) => { if (d < best) { best = d; near1 = o; } };
   if (inside) roomNear(c);
-  else { ZIMA.near(c); REKA.near(c); PRUCH.near(c); DENI.near(c); for (const d of world.doors) { const q = Math.hypot(d.x - hero.x, d.z - hero.z); if (q < 2) c(q * .6, { t: 'Račte vstoupit: ' + d.label, f: () => fadeTo(() => enterRoom(d)) }); } const cd = (x, z, P, yaw) => { const s = Math.sin(yaw), q = Math.cos(yaw), dx = hero.x - x, dz = hero.z - z, a = Math.max(0, Math.abs(dx * s + dz * q) - P.hz), b = Math.max(0, Math.abs(-dx * q + dz * s) - P.hx); return Math.hypot(a, b); }; const m = cd(car.x, car.z, car.P, car.yaw); if (m < 1.2) c(m, { t: 'Nastoupit: ' + car.P.name, f: () => enterCar() }); for (const o of world.myCars) { const q = cd(o.car.x, o.car.z, o.car.P, o.car.yaw); if (q < 1.2) c(q, { t: 'Nastoupit: ' + o.car.P.name, f: () => enterCar(o) }); } for (const o of world.parked) if (Math.abs(o.pr.x - hero.x) < 5 && Math.abs(o.pr.z - hero.z) < 5) { const P = MODELS[o.id], q = cd(o.pr.x, o.pr.z, P, o.pr.yaw); if (q < 1.1) c(q + .2, { t: 'Ukrást: ' + KRADEZ.popis(o.id, VZACNOST.of(o.id, o.pr.x, o.pr.z)), f: () => KRADEZ.zaparkovane(o) }); } KRADEZ.near(c, cd); for (const p of people.list) if (here(p) && p.st !== 'fly' && p.st !== 'down' && !p.vk && !p.ai) { const d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < 2.1) c(d, { t: 'Promluvit' + (p.char ? ': ' + p.char.name : ''), f: () => { say(p, p.char ? nextLine(p) : p.scn ? lifeLine(p) : pickLine(idleCat(), p.sex), 2); p.face = 4; } }); } }
+  else { ZIMA.near(c); REKA.near(c); PRUCH.near(c); DENI.near(c); for (const d of world.doors) { const q = Math.hypot(d.x - hero.x, d.z - hero.z); if (q < 2) c(q * .6, { t: 'Račte vstoupit: ' + d.label, f: () => fadeTo(() => enterRoom(d)) }); } const cd = (x, z, P, yaw) => { const s = Math.sin(yaw), q = Math.cos(yaw), dx = hero.x - x, dz = hero.z - z, a = Math.max(0, Math.abs(dx * s + dz * q) - P.hz), b = Math.max(0, Math.abs(-dx * q + dz * s) - P.hx); return Math.hypot(a, b); }; const m = cd(car.x, car.z, car.P, car.yaw); if (m < 1.2) c(m, { t: 'Nastoupit: ' + car.P.name, f: () => enterCar() }); for (const o of world.myCars) { const q = cd(o.car.x, o.car.z, o.car.P, o.car.yaw); if (q < 1.2) c(q, { t: 'Nastoupit: ' + o.car.P.name, f: () => enterCar(o) }); } for (const o of world.parked) if (Math.abs(o.pr.x - hero.x) < 5 && Math.abs(o.pr.z - hero.z) < 5) { const P = MODELS[o.id], q = cd(o.pr.x, o.pr.z, P, o.pr.yaw); if (q < 1.1) c(q + .2, { t: 'Ukrást: ' + KRADEZ.popis(o.id, VZACNOST.of(o.id, o.pr.x, o.pr.z)), f: () => KRADEZ.zaparkovane(o) }); } KRADEZ.near(c, cd); for (const p of people.list) if (here(p) && p.st !== 'fly' && p.st !== 'down' && !p.vk && !p.ai) { const d = Math.hypot(p.x - hero.x, p.z - hero.z); if (d < 2.1) c(d, { t: 'Promluvit' + (p.char ? ': ' + p.char.name : ''), f: () => { say(p, p.char ? nextLine(p) : p.scn ? lifeLine(p) : pickLine(idleCat(), p.sex, p), 2); p.face = 4; } }); } }
 }
 function footCamera(dt) {
   const y0 = hero.y + 1.55, cp = Math.cos(mPitch), sp = Math.sin(mPitch), a = footYaw, side = inside ? .25 : .32, D = (inside ? inside.cam || 2.4 : hero.tram ? 9 : 3.5), sx = -Math.cos(a) * side, sz = Math.sin(a) * side; let free = D; for (let d = .3; d <= D + .2; d += .12) { const x = hero.x + sx - Math.sin(a) * cp * d, z = hero.z + sz - Math.cos(a) * cp * d; if (blockedAt(x, y0 + sp * d, z) || (inside && (Math.abs(x) > inside.W / 2 - .15 || Math.abs(z) > inside.D / 2 - .15))) { free = Math.max(.35, d - .25); break; } }
