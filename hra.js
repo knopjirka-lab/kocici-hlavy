@@ -5853,6 +5853,11 @@ function tyreEffects(dt) {
     marks.last[i] = a ? { x, y, z, a } : null;
     if (a > .4 && smokeT <= 0 && i > 1) smoke.add(x, y + .15, z, car.vx * .2, .5, car.vz * .2, 1.1, .9, .22, 0xd8cfc0);
   });
+  if (smokeT <= 0 && state === 'play' && !car.water && !inside) { // od kol lítá voda, sníh nebo prach
+    const v = Math.abs(car.speed), sn = WX.uSnow.value > .5, mo = WX.uWet.value > .5, i = 2 + (Math.random() * 2 | 0), w = car.wheels[i]; if (w && w.load > 200 && v > (mo || sn ? 5 : 12) && Math.random() < (mo || sn ? .9 : .3)) {
+      const x = car.x + s * (w.lz - .35) - c * w.lx, z = car.z + c * (w.lz - .35) + s * w.lx, q = clamp(v / 22, 0, 1), d = Math.sign(car.speed) || 1, b = (Math.random() - .5) * 1.2, n = env.time === 'night' ? .45 : 1;
+      if (mo) smoke.add(x, w.g + .2, z, car.vx * .72 + c * b, .8 + q * 1.4, car.vz * .72 - s * b, .7 + q * .9, .5, (.26 + q * .24) * n, 0xc9d2da); else if (sn) smoke.add(x, w.g + .15, z, car.vx * .66 + c * b, .9 + q * 1.3, car.vz * .66 - s * b, .6 + q * .9, .65, (.34 + q * .3) * n, 0xf4f8fd); else smoke.add(x, w.g + .15, z, car.vx * .5 + c * b, .4, car.vz * .5 - s * b, .8 + q * .7, .9, .12 * n, 0xb9a789); }
+  }
   if (smokeT <= 0) { smokeT = .05; if (state === 'play' && !car.water && (car.thr > .6 && Math.abs(car.speed) < 9) && Math.random() < .5) smoke.add(car.x - s * 2.3 + c * .4, car.y + .35, car.z - c * 2.3 - s * .4, -s * .7, .3, -c * .7, .5, .8, .16, 0x8c8880); }
   if (dirty) { marks.mesh.geometry.attributes.position.needsUpdate = true; marks.mesh.geometry.attributes.al.needsUpdate = true; }
 }
@@ -6032,8 +6037,20 @@ function frame(now) {
   if (state === 'play' && showMap) mapaTick(dt); else if (state === 'play' && !(DOT.on && DOT.portrait)) { WATER.value = now * .001 % 5000; bez('tick', () => tick(dt)); bez('SAVE.tick', () => SAVE.tick(dt)); if ((riverT -= dt) < 0) { riverT = .5; outOfRiver(); } GK.snimek(dt); } // slabší počítač: automaticky sníží rozlišení
   else { audio.update(car); if (state === 'menu' || envGo !== null) flowTick(dt); if (state === 'menu') { menuShot(now); precip.U.t.value += dt; precip.U.c.value.copy(camera.position); updateLights(dt); } }
   if (state === 'cut') bez('CUT.frame', () => CUT.frame(dt)); if (state === 'dlg' || state === 'hra') { recTick(dt); gameT += dt; bez('MG.frame', () => MG.frame(dt)); } WATER.value = now * .001 % 5000; if (state !== 'hra' && !(CUT.on && CUT.on.cek && CUT.on.cek < 3)) { refTick(); if (state === 'play') renderer.shadowMap.autoUpdate = !(GK.stin = !GK.stin); renderer.render(scene, camera); renderer.shadowMap.autoUpdate = true; } ghost(); return; { if (state === 'menu') { interpolate(1); const a = Math.sin(now * .00012) * .55 + world.homeYaw + .35, h = world.home; camera.up.set(0, 1, 0); camera.position.set(h.x + Math.sin(a) * 21, baseH(h.x, h.z) + 4.4, h.z + Math.cos(a) * 21); camera.lookAt(h.x - Math.cos(a) * 5, baseH(h.x, h.z) + 3.6, h.z + Math.sin(a) * 5); sun.position.set(h.x, 40, h.z).addScaledVector(SUN_DIR, 170); sun.target.position.set(h.x, 40, h.z); precip.U.t.value += dt; precip.U.c.value.copy(camera.position); updateLights(dt); } }
-  renderer.render(scene, camera);
+  renderer.render(scene, camera); if (state === 'play') bez('RYCH.kresli', () => RYCH.kresli());
 }
+/* Rozmazání okrajů obrazu v rychlosti: hotový snímek se zkopíruje a kraje se přes něj nakreslí roztažené od středu. Jen na silných počítačích. */
+const RYCH = {
+  k: 0, vyp: false,
+  kresli() {
+    const v = !hero.on && !car.water ? Math.abs(car.speed) * 3.6 : 0, c = this.vyp || TELEFON || GK.stupen > 0 || tier > 0 || showMap ? 0 : clamp((v - 55) / 55, 0, 1); this.k += (c - this.k) * .08; if (this.k < .03) return;
+    const s = renderer.getDrawingBufferSize(_v2r); if (!this.q) { this.c = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene(); this.m = new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false, uniforms: { t: { value: null }, k: { value: 0 } }, vertexShader: 'varying vec2 u; void main() { u = uv; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: `uniform sampler2D t; uniform float k; varying vec2 u;
+      void main() { vec2 d = u - vec2(.5, .56); float r = length(d * vec2(1.15, 1.)), a = smoothstep(.27, .62, r); if (a < .01) discard; d *= k * .05 * a; float o = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); vec3 c = vec3(0.);
+        for (int i = 0; i < 7; i++) c += texture2D(t, u - d * (float(i) + o) / 7. * 2.).rgb; gl_FragColor = vec4(c / 7., a); }` }); this.q = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.m); this.q.frustumCulled = false; this.sc.add(this.q); }
+    if (!this.t || this.t.image.width !== s.x || this.t.image.height !== s.y) { if (this.t) this.t.dispose(); this.t = new THREE.FramebufferTexture(s.x, s.y); this.t.minFilter = this.t.magFilter = THREE.LinearFilter; this.t.generateMipmaps = false; this.m.uniforms.t.value = this.t; }
+    renderer.copyFramebufferToTexture(this.t); this.m.uniforms.k.value = this.k; const a = renderer.autoClear, sh = renderer.shadowMap.autoUpdate; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.render(this.sc, this.c); renderer.autoClear = a; renderer.shadowMap.autoUpdate = sh;
+  }
+}, _v2r = new THREE.Vector2();
 let tier = 0, farK = 1; function lowerQuality(f) { // slabší počítač: nejdřív zrcadlení řeky, pak rozlišení a stíny, nakonec dohled
   if ((REF.U.uRk.value > 0 || maskU.uZr.value > 0) && !REF.ban) { REF.ban = true; return; }   if (pxRatio > .7) { pxRatio = Math.max(.7, pxRatio * .86); resize(); return; } if (f > 50) return; tier++; if (tier === 1) { sun.shadow.mapSize.set(1024, 1024); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } farK = .7; } else if (tier === 2) { camera.far = 900; scene.fog.density *= 1.6; camera.updateProjectionMatrix(); farK = .55; } else if (tier === 3) sun.castShadow = false; }
 let carId = 'sarka';
