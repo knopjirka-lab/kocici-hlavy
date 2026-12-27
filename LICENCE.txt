@@ -3,6 +3,10 @@
 Mapa: © přispěvatelé OpenStreetMap, licence ODbL 1.0 (openstreetmap.org/copyright). Patra domů: RÚIAN. Výškopis DMR 5G: © ČÚZK, CC BY 4.0.
 Nahrávky: National Jukebox, Library of Congress. Desky z let 1919 až 1922, volné dílo.
   U svatého Matěje (1920), Před vejtonskou hospodou (1922), Muziky, muziky (1922), Pětatřicátníci (1919).
+Další desky a fonografické válečky z let 1900 až 1922: volné dílo podle Free Music Archive (sbírky WFMU a Antique Phonograph Music Program), převzaté ze sbírky github.com/SoundSafari/CC0-1.0-Music. Vyčištěné a hlasitostně srovnané.
+  Jockers Dance Orchestra: The Royal Vagabond. Nicholas Orlando's Orchestra: Velvet Lady. Club Royal Orchestra: Two Little Wooden Shoes. Joseph C. Smith's Orchestra: Smiles. Eddie Elkins' Orchestra: April Showers.
+  Guido Gialdini: Luxembourg Waltz, Musetta Waltz. Fred van Eps: Maurice Tango. Europe's Society Orchestra: Castle House Rag. U.S. Marine Band: Maple Leaf Rag. Peerless Orchestra: Whistling Rufus.
+  Arthur Pryor's Band: The Whistler and His Dog, General Mixup March. Victor Herbert Orchestra: Hungarian Dance, Fleurette, L'Encore, Farandole, Spring Song. Mosè Tapiero: First Kiss Waltz. Samuel Siegel: Storyteller Waltz.
 Zvuky: skutečné nahrávky, sestříhané a hlasitostně srovnané. Licence jsou převzaté ze seznamů projektů, odkud soubory pocházejí.
   S uvedením autora (CC BY 3.0, creativecommons.org/licenses/by/3.0):
     klapot kopyt: Alan McKinney (alanmcki), freesound.org/s/403025 a 403026, rozstříháno na jednotlivé kroky
