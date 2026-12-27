@@ -3420,7 +3420,7 @@ function lifeParts() { // co lidé nosí a drží
 }
 /* ruce při práci: [rameno, loket, od těla, natočení] pro s = 1 levá, -1 pravá */
 const LIFEARM = {
-  volant: s => [-.72, -.8, -.12 * s, -s * .1],
+  volant: s => [-.64, -1.28, -.12 * s, -s * .1],
   ridi: (s, T) => { const k = Math.floor(T / 3.2) % 4; return k === 0 ? (s < 0 ? [-3.0, -.1, -.05, 0] : null) : k === 1 ? [-.05, -.08, 1.45 * s, 0] : k === 2 ? (s > 0 ? [-1.5, -.1 - Math.max(0, Math.sin(T * 5)) * 1.4, .1, 0] : [-.05, -.08, -1.45, 0]) : (s > 0 ? [-.05, -.08, 1.45, 0] : [-1.5, -.1 - Math.max(0, Math.sin(T * 5)) * 1.4, -.1, 0]); },
   sell: (s, T, talk) => talk ? null : Math.sin(T * .5) > .45 && s < 0 ? [-1.25 + Math.sin(T * 5) * .12, -.55, -.12, .1] : [-.62, -.75 + Math.sin(T * 1.3 + s) * .06, .08 * s, -.2 * s],
   hammer: (s, T) => s < 0 ? [-.95 - Math.max(0, Math.sin(T * 11.2)) * .55, -.75, -.05, .2] : [-.95, -.5, .05, -.25], lean: s => [-1.0, -1.15, .1 * s, s * -.55], carry: s => [-.75, -.85, .02 * s, s * -.45],
