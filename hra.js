@@ -463,9 +463,9 @@ function weathered(m, snow, wet, typ = 0, okno = null) {
       diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.34))) * vec3(1.5, 1.4, 1.32), uSnow * step(.545, uK.x) * step(uK.x, .555)); diffuseColor.rgb *= 1. - uWet * uK.y * .42 * smoothstep(-.2, .8, vWN.y + .4); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.80, .85, .93) * (.9 + nz * .16), sn);`)
       .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
       float pud = smoothstep(.35, .75, nz); roughnessFactor = mix(roughnessFactor, mix(.42, .08, pud), uWet * uK.y * up); roughnessFactor = mix(roughnessFactor, .9, sn);`);
-    if (typ) { sh.fragmentShader = sh.fragmentShader.replace('uniform vec2 uK;', 'uniform vec2 uK;' + ZED_HLAVA).replace('float nz = ns(vWP.xz * .7)', ZED_KUZE + '\n      float nz = ns(vWP.xz * .7)'); zed(sh, typ, okno || new THREE.Vector4(0, 0, 0, 0)); }
+    if (typ && STARI.uDet.value) { sh.fragmentShader = sh.fragmentShader.replace('uniform vec2 uK;', 'uniform vec2 uK;' + ZED_HLAVA).replace('float nz = ns(vWP.xz * .7)', ZED_KUZE + '\n      float nz = ns(vWP.xz * .7)'); zed(sh, typ, okno || new THREE.Vector4(0, 0, 0, 0)); }
   };
-  if (typ) m.customProgramCacheKey = () => 'zed' + typ;
+  if (typ) m.customProgramCacheKey = () => 'zed' + (STARI.uDet.value ? typ : 0); // na slabé kartě se nic navíc nepřekládá
 }
 /* ============================== PRAŽSKÉ FASÁDY, VÝVĚSKY A MATERIÁLY ============================== */
 const SIGNS = ['BENZIN', 'PEKÁRNA', 'OBJÍŽĎKA', 'STANICE ELEKTRICKÝCH DRAH', 'POZOR, ELEKTRIKA!',
@@ -867,7 +867,7 @@ const GK = { jm: '', slaba: false, n: 0, t: 0, dobre: 0, max: 1, zved: 0,
     if (TELEFON) return; const S = [], V = [], pr = renderer.getPixelRatio(), sz = renderer.getSize(new THREE.Vector2()); scene.traverse(o => { if ((o.isMesh || o.isPoints) && o.frustumCulled) { S.push(o); o.frustumCulled = false; } }); for (const [m] of farList) if (!m.visible) { V.push(m); m.visible = true; } for (const o of LOD.L) for (const m of [...o.A, ...o.F]) if (!m.visible) { V.push(m); m.visible = true; } renderer.shadowMap.autoUpdate = false; renderer.setViewport(0, 0, 8 / pr, 8 / pr); renderer.setScissor(0, 0, 8 / pr, 8 / pr); renderer.setScissorTest(true); try { renderer.render(scene, camera); } finally { renderer.setScissorTest(false); renderer.setViewport(0, 0, sz.x, sz.y); renderer.shadowMap.autoUpdate = true; for (const o of S) o.frustumCulled = true; for (const o of V) o.visible = false; }
   },
   /* zkouška při načítání: pár snímků nanečisto ukáže, co tenhle počítač unese, a podle toho se nastaví rozlišení, hrbolky a stíny */
-  snim() { const g = renderer.getContext(), px = new Uint8Array(4), T = []; for (let i = 0; i < 4; i++) { const t = performance.now(); renderer.render(scene, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); T.push(performance.now() - t); } T.sort((a, b) => a - b); return T[1]; },
+  snim() { const g = renderer.getContext(), px = new Uint8Array(4), T = []; let s = 0; for (let i = 0; i < 4 && (i < 2 || s < 260); i++) { const t = performance.now(); renderer.render(scene, camera); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); T.push(performance.now() - t); s += T[i]; } T.sort((a, b) => a - b); return T[Math.min(1, T.length - 2)]; }, // na pomalém stroji stačí dva snímky, ať se nečeká
   hladka() { for (const m of Object.values(M)) if (m && m.isMaterial) for (const k of ['bumpMap', 'normalMap', 'roughnessMap']) if (m[k]) { m[k] = null; m.needsUpdate = true; } },
   uloz() { try { LS.setItem('kocici-vykon', JSON.stringify([this.jm, innerWidth * innerHeight, this.stupen, +pxRatio.toFixed(2)])); } catch (e) { /* nevadí */ } },
   odhad() { // známé slabé čipy a uložený výsledek z minula: rovnou správný stupeň, ať se shadery nepřekládají dvakrát
@@ -876,7 +876,7 @@ const GK = { jm: '', slaba: false, n: 0, t: 0, dobre: 0, max: 1, zved: 0,
   },
   ubrat() { sun.castShadow = false; tier = 3; farK = Math.min(farK, .55); scene.fog.density *= 1.4; camera.far = 1000; camera.updateProjectionMatrix(); },
   async mer() {
-    if (window.__dbg || GFX === 'plna') return; const cil = 11, dolu = async st => { this.stupen = st; if (st > 0) this.hladka(); if (st > 1) this.ubrat(); await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 40000))]); };
+    if (window.__dbg || GFX === 'plna') return; const cil = 11, dolu = async st => { this.stupen = st; if (st > 1 && STARI.uDet.value) { STARI.uDet.value = 0; for (const m of Object.values(M)) if (m && m.isMaterial) m.needsUpdate = true; } if (st > 0) this.hladka(); if (st > 1) this.ubrat(); await Promise.race([renderer.compileAsync(scene, camera), new Promise(r => setTimeout(r, 40000))]); };
     this.stupen ??= 0; let u = null; try { u = JSON.parse(LS.getItem('kocici-vykon')); } catch (e) { /* poprvé */ } if (u && u[0] === this.jm && Math.abs(u[1] / (innerWidth * innerHeight) - 1) < .15) { if (u[2] > this.stupen) await dolu(u[2]); pxRatio = clamp(u[3], .5, this.max); resize(); return; }
     const p0 = camera.position.clone(), q0 = camera.quaternion.clone(); camera.position.set(car.x - 7, baseH(car.x, car.z) + 2.2, car.z - 3); camera.lookAt(car.x + 10, baseH(car.x, car.z) + 2, car.z + 4); camera.updateMatrixWorld(); lodTick(); this.snim(); let t = this.snim(); this.ms = [Math.round(t)];
     if (t > 14 && this.stupen < 1) { await dolu(1); this.snim(); t = this.snim(); this.ms.push(Math.round(t)); } if (t > cil && t * (.72 / pxRatio) ** 2 > cil && this.stupen < 2) { await dolu(2); this.snim(); t = this.snim(); this.ms.push(Math.round(t)); }
