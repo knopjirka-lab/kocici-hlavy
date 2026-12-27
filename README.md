@@ -14,3 +14,4 @@ Hra v prohlížeči, běží na [pansofer.cz](https://pansofer.cz). Web se nasaz
 
 Před nasazením změny spusťte `node nastroje/verze.mjs`, doplní do `index.html` nové otisky souborů.
 Verzi do jednoho souboru bez internetu udělá `node nastroje/jeden-soubor.mjs sofer-1935.html`.
+Hlasy se dají namluvit na stránce `nastroje/nahravani.html`. Uložený ZIP rozbalte a do hry ho zařadí `node nastroje/namluvene.mjs <složka>`.

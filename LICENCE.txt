@@ -19,6 +19,7 @@ Zvuky: skutečné nahrávky, sestříhané a hlasitostně srovnané. Licence jso
     dveře 402465 LampEight, 123017 j1987; klepání 256513 Patrick Hunt; mince 423332 greenvwbeetle; výstřel 522085 magnuswaker; sklo 164462 martinimeniscus
     pes 413544 tec_studio, 100032 nfrae; holubi 152024 winsx87; rackové 462462 Soojay; vrána 404687 straget; kachna 418509 DrMaysta; sova 398734 Anthousai
     zvon 425172 Audeption; hrom 399656 bajko; déšť 723703 orb1t; noc 275595 rsn267; veslování 588307 Fenodyrie; voda 154881 a píšťalka 154873 pawsound
+    potlesk 462362 Breviceps; smích 138112 snakebarney; kašel 348364 FrostyFrost
     kroky, dřevo, papír, řemení: Kenney (kenney.nl); sníh 94337 Ryding; šplouchnutí: sbírka 40 CC0 water splash
 Hlasy: vytvořil počítač, model Supertonic 3 (Supertone Inc., OpenRAIL-M).
 Písma: League Gothic a Libre Franklin, SIL Open Font License 1.1 (openfontlicense.org).
