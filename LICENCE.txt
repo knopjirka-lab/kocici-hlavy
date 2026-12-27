@@ -3,6 +3,19 @@
 Mapa: © přispěvatelé OpenStreetMap, licence ODbL 1.0 (openstreetmap.org/copyright). Patra domů: RÚIAN. Výškopis DMR 5G: © ČÚZK, CC BY 4.0.
 Nahrávky: National Jukebox, Library of Congress. Desky z let 1919 až 1922, volné dílo.
   U svatého Matěje (1920), Před vejtonskou hospodou (1922), Muziky, muziky (1922), Pětatřicátníci (1919).
+Zvuky: skutečné nahrávky, sestříhané a hlasitostně srovnané. Licence jsou převzaté ze seznamů projektů, odkud soubory pocházejí.
+  S uvedením autora (CC BY 3.0, creativecommons.org/licenses/by/3.0):
+    klapot kopyt: Alan McKinney (alanmcki), freesound.org/s/403025 a 403026, rozstříháno na jednotlivé kroky
+    hlasy lidí na Starém Městě: vonfleisch, freesound.org/s/212034 a 212035, upravila hra Streets of Prague, smyčka
+  Volné dílo (CC0), čísla jsou z freesound.org/s/…:
+    kůň s vozem 538438 bruno.auzet; frkání 184503 madklown, 475480 0_ciz; řehtání 149024 foxen10
+    pražské tramvaje 497557, 497559, 497560, 497561 16HPanskaWillheimova_Sara; pražské ráno 498378 16FHermanovaB
+    motor 487151, 487152 a vlak 438756 craigsmith (staré filmové ruchy); volnoběh 680686 wesleywestmusic; píšťala 71778 Bidone
+    pneumatiky 536769 egomassive; bouračky 237375 squareal, 346299 PauliusI, 386798 RichieMcMullen, 385940 Pól; nárazy 344402 jawbutch, 496187 JonasTisell
+    dveře 402465 LampEight, 123017 j1987; klepání 256513 Patrick Hunt; mince 423332 greenvwbeetle; výstřel 522085 magnuswaker; sklo 164462 martinimeniscus
+    pes 413544 tec_studio, 100032 nfrae; holubi 152024 winsx87; rackové 462462 Soojay; vrána 404687 straget; kachna 418509 DrMaysta; sova 398734 Anthousai
+    zvon 425172 Audeption; hrom 399656 bajko; déšť 723703 orb1t; noc 275595 rsn267; veslování 588307 Fenodyrie; voda 154881 a píšťalka 154873 pawsound
+    kroky, dřevo, papír, řemení: Kenney (kenney.nl); sníh 94337 Ryding; šplouchnutí: sbírka 40 CC0 water splash
 Hlasy: vytvořil počítač, model Supertonic 3 (Supertone Inc., OpenRAIL-M).
 Písma: League Gothic a Libre Franklin, SIL Open Font License 1.1 (openfontlicense.org).
 Knihovna: three.js, Copyright 2010-2025 Three.js Authors, licence MIT.
