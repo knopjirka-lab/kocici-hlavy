@@ -9,6 +9,7 @@ Hra v prohlížeči, běží na [pansofer.cz](https://pansofer.cz). Web se nasaz
 | `knihovny.js` | three.js a fflate |
 | `data/` | mapa, trasy a seznam hlasů |
 | `data/kun.bin` | koně, vyrábí je `nastroje/kun/kun.py`, stahují se až po spuštění hry |
+| `data/satnik.bin` | obleky z Oděvního domu Nohavička, stahují se až u obchodu nebo když je má šofér na sobě |
 | `hlasy/` | jednotlivé věty, stahují se, až když je někdo řekne |
 | `desky/` | gramofonové desky, stahují se až při hraní |
 | `zvuky/` | hovor davu, déšť na dlažbě a pára lokomotivy, stahují se, až když jsou potřeba |
