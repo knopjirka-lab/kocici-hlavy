@@ -1882,7 +1882,7 @@ const AUTA = {
     }; m.customProgramCacheKey = () => 'auto' + (kolo ? 1 : 0); return m;
   },
   sklo(m, jede, sdil, hl) { // barva vrcholu nese rozměry kabiny (spodek okna, střecha, čelní sklo a šířka) nebo střed světlometu
-    const f = m.onBeforeCompile, U = this.U, R = m.userData.R = sdil || { uRi: { value: new THREE.Color(0, 0, 0) }, uJe: { value: jede ? 1 : 0 }, uPa: { value: 0 }, uHr: { value: 0 }, uHa: { value: new THREE.Color(.05, .04, .03) } }; m.transparent = true;
+    const f = m.onBeforeCompile, U = this.U, R = m.userData.R = sdil || { uRi: { value: new THREE.Color(0, 0, 0) }, uJe: { value: jede ? 1 : 0 }, uPa: { value: 0 }, uHr: { value: 0 }, uZa: { value: new THREE.Color(0, 0, 0) }, uHa: { value: new THREE.Color(.05, .04, .03) } }; m.transparent = true;
     m.onBeforeCompile = sh => {
       f(sh); Object.assign(sh.uniforms, U, R); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vAL, vAC, vAD, vRi; uniform vec3 uRi; attribute vec3 color;${hl ? '\nvarying vec4 vHz, vHw;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
         { mat4 q = modelMatrix;
@@ -1895,7 +1895,7 @@ const AUTA = {
         #endif
         }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        ${hl ? 'varying vec4 vHz, vHw;' : ''} varying vec3 vAL, vAC, vAD, vRi; uniform vec3 uVen, uHa; uniform float uTma, uJe, uPa, uHr, uMa; uniform sampler2D tMa; vec3 gIn = vec3(0.);
+        ${hl ? 'varying vec4 vHz, vHw;' : ''} varying vec3 vAL, vAC, vAD, vRi; uniform vec3 uVen, uHa, uZa; uniform float uTma, uJe, uPa, uHr, uMa; uniform sampler2D tMa; vec3 gIn = vec3(0.);
         float el(vec3 o, vec3 d, vec3 c, vec3 r, out vec3 n) { vec3 p = (o - c) / r, q = d / r; float a = dot(q, q), b = dot(p, q), k = b * b - a * (dot(p, p) - 1.); if (k < 0.) return 1e3; float t = (-b - sqrt(k)) / a; n = normalize((p + q * t) / r); return t > 0. ? t : 1e3; }
         float kap(vec3 o, vec3 d, vec3 a, vec3 b, float r, out vec3 n) { vec3 ba = b - a, oa = o - a; float bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(oa, d), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * dot(oa, oa) - bo * bo - r * r * bb, h = B * B - A * C; if (h < 0.) return 1e3; float t = (-B - sqrt(h)) / A, y = bo + t * bd; if (y > 0. && y < bb) { n = (oa + t * d - ba * y / bb) / r; return t > 0. ? t : 1e3; } vec3 c = y <= 0. ? oa : o - b; B = dot(d, c); h = B * B - dot(c, c) + r * r; if (h < 0.) return 1e3; t = -B - sqrt(h); n = (c + t * d) / r; return t > 0. ? t : 1e3; }
         vec3 plet(vec3 p, vec3 n, float dl, float lod, vec3 vlas) { // stejná tvář jako pěšky: atlas obtočený kolem hlavy, oči zvlášť, vlasy podle vlasové linie
@@ -1927,13 +1927,14 @@ const AUTA = {
           else if (vAD.r > .99 && vAD.g > .99 && vAD.b < 1.01) diffuseColor.a = .16;
           else { float hb = vAD.r, H = vAD.g, W = floor(vAD.b * .1 + .5) * .005, zt = vAD.b - W * 2000., T = 9.; vec3 C = vec3(0.), N = -d, o = vAL; W = clamp(W, .5, .8);
             float zh = zt - .42; // kam sahá hlava řidiče
+            bool zad = d.z > 0. && o.z < zh - .6 && abs(o.x) < W - .04; vec3 ri = zad ? max(vRi, uZa) : vRi; if (zad) d = normalize(vec3(d.x, d.y * .12, d.z)); // zadním okénkem se kouká skoro vodorovně, jinak by řidiče při jízdě pořád zakrývala střecha a sedadla
             { float t = (abs(d.x) > .001) ? (sign(d.x) * (W - .03) - o.x) / d.x : 9.; if (t > .001 && t < T) { vec3 p = o + d * t; T = t; N = vec3(-sign(d.x), 0., 0.); bool ok = p.y > hb + .05 && p.y < H - .15 && p.z < zt + .1; C = ok ? vec3(-1.) : vec3(.16, .11, .075); } }
             { float t = d.y > .001 ? (H - .06 - o.y) / d.y : (.62 - o.y) / min(d.y, -.001); if (t > .001 && t < T) { T = t; N = vec3(0., -sign(d.y), 0.); C = d.y > 0. ? vec3(.3, .26, .2) : vec3(.05, .042, .036); } }
             { float t = d.z > .001 ? (zt + .16 - o.z) / d.z : 9.; if (t > .001 && t < T) { vec3 p = o + d * t; T = t; N = vec3(0., 0., -1.); C = p.y > hb + .04 ? vec3(-1.) : vec3(.2, .115, .06); } }
-            for (int i = 0; i < 2; i++) { float z = zh - (i == 0 ? .19 : 1.12), t = (z - o.z) / (abs(d.z) > .001 ? d.z : .001); if (t > .001 && t < T) { vec3 p = o + d * t; float yt = hb + (i == 0 ? .1 : .2) - .05 * pow(abs(p.x) / W, 6.); if (p.y < yt && abs(p.x) < W - .06) { T = t; N = vec3(0., 0., -sign(d.z)); float r = abs(fract(p.x * 7.) - .5); C = vec3(.33, .15, .075) * (.62 + .5 * smoothstep(.0, .16, r)) * (.8 + .4 * smoothstep(yt - .1, yt - .02, p.y)); } else if (i == 1 && d.z < 0.) { T = t; N = vec3(0., 0., 1.); C = p.y > H - .42 && p.y < H - .17 && abs(p.x) < .36 ? vec3(-1.) : vec3(.2, .165, .125); } } }
-            if (vRi.r > .001) { float j = floor(fract(vRi.r * 61.7 + vRi.b * 37.3) * 4.); vec3 c = vec3(-.3, H - .36, zh); osoba(o, d, c, vRi, abs(uHr) > .5 ? uHa : vRi * .55 + .02, uHr > .5 ? vec3(.2, .03, .025) : j < 2. ? vec3(.5, .46, .38) : vec3(.07, .09, .14), uHr > .5 ? 0. : j < 1. ? 1. : j < 2. ? 2. : j < 3. ? 6. : 7., uHr > 1.5 ? 1. : 0., vec3(-.3, hb + .03, zt + .02) - c, T, C, N); } if (uPa > .5) { osoba(o, d, vec3(.28, H - .38, zh - .9), vec3(.09, .1, .13), vec3(.05), vec3(.5, .46, .38), 3., 0., vec3(0.), T, C, N); }
+            for (int i = 0; i < 2; i++) { float z = zh - (i == 0 ? .19 : 1.12), t = (z - o.z) / (abs(d.z) > .001 ? d.z : .001); if (t > .001 && t < T) { vec3 p = o + d * t; float yt = hb + (i == 0 ? .1 : zad ? .0 : .2) - .05 * pow(abs(p.x) / W, 6.); if (p.y < yt && abs(p.x) < W - .06) { T = t; N = vec3(0., 0., -sign(d.z)); float r = abs(fract(p.x * 7.) - .5); C = vec3(.33, .15, .075) * (.62 + .5 * smoothstep(.0, .16, r)) * (.8 + .4 * smoothstep(yt - .1, yt - .02, p.y)); } else if (i == 1 && d.z < 0.) { T = t; N = vec3(0., 0., 1.); C = p.y > H - .42 && p.y < H - .17 && abs(p.x) < .36 ? vec3(-1.) : vec3(.2, .165, .125); } } }
+            if (ri.r > .001) { float j = floor(fract(ri.r * 61.7 + ri.b * 37.3) * 4.); vec3 c = vec3(-.3, H - .36, zh); osoba(o, d, c, ri, abs(uHr) > .5 ? uHa : ri * .55 + .02, uHr > .5 ? vec3(.2, .03, .025) : j < 2. ? vec3(.5, .46, .38) : vec3(.07, .09, .14), uHr > .5 ? 0. : j < 1. ? 1. : j < 2. ? 2. : j < 3. ? 6. : 7., uHr > 1.5 ? 1. : 0., vec3(-.3, hb + .03, zt + .02) - c, T, C, N); } if (uPa > .5) { osoba(o, d, vec3(.28, H - .38, zh - .9), vec3(.09, .1, .13), vec3(.05), vec3(.5, .46, .38), 3., 0., vec3(0.), T, C, N); }
             { vec3 c = vec3(-.3, hb + .03, zt + .02), n = normalize(vec3(0., .42, -.9)); float t = dot(c - o, n) / dot(d, n); if (t > .001 && t < T) { float r = length(o + d * t - c); if (abs(r - .185) < .012 || r < .035) { T = t; N = n; C = vec3(.045, .03, .025); } } }
-            ${hl ? '{ vec4 p = vec4(o + d * T, 1.); gl_FragDepth = clamp(.5 + .5 * dot(vHz, p) / dot(vHw, p), 0., 1.); }' : ''}
+            ${hl ? '{ vec4 p = vec4(zad ? o : o + d * T, 1.); gl_FragDepth = clamp(.5 + .5 * dot(vHz, p) / dot(vHw, p), 0., 1.); }' : ''}
             float sv = .34 + .5 * max(N.y, 0.) + .28 * abs(N.x) + .2 * max(N.z, 0.); gIn = C.r < 0. ? uVen * mix(vec3(.2, .17, .13), vec3(.52, .52, .5), smoothstep(-.12, .3, d.y + .06 * sin(d.z * 9.))) : C * uVen * sv * 1.5 + C * uTma * uJe * .05; } }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.04, .6, clamp(sn, 0., 1.));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gIn * (1. - clamp(sn, 0., 1.));');
     }; m.customProgramCacheKey = () => hl ? 'autookna' : 'autosklo'; return m;
@@ -1962,7 +1963,7 @@ const AUTA = {
   },
   napoj() { const e = this.rt && this.rt.texture, H = this.H, i = scene.environmentIntensity; for (const [m, k] of this.L) { if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; m.envMapIntensity = k * i; } if (H) for (const [m, k] of [[H.pm, 1.2], [H.c, 1.25], [H.g, 1.6], ...(H.w ? [[H.w, 1.6]] : [])]) { if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; m.envMapIntensity = k * i; } },
   obraz() { // každý snímek: kdo sedí v hráčově voze a kam míří ulice v odrazu
-    const H = this.H; if (!H) return; const R = H.g.userData.R; R.uJe.value = hero.on ? 0 : 1; R.uRi.value.copy(hero.on || LIDE.on && !carMesh.P.open ? _ca.setRGB(0, 0, 0) : muted(hero.coat)); R.uHr.value = hero.hat === 'cap' ? 2 : 1; R.uHa.value.copy(muted(hero.hatCol)); R.uPa.value = TAXI.ride || STORY.cur && STORY.pas ? 1 : 0; for (const m of [H.pm, H.c, H.g, H.w]) if (m) m.envMapRotation.y = view.yaw || 0;
+    const H = this.H; if (!H) return; const R = H.g.userData.R; R.uJe.value = hero.on ? 0 : 1; R.uRi.value.copy(hero.on || LIDE.on && !carMesh.P.open ? _ca.setRGB(0, 0, 0) : muted(hero.coat)); if (hero.on) R.uZa.value.setRGB(0, 0, 0); else R.uZa.value.copy(muted(hero.coat)); R.uHr.value = hero.hat === 'cap' ? 2 : 1; R.uHa.value.copy(muted(hero.hatCol)); R.uPa.value = TAXI.ride || STORY.cur && STORY.pas ? 1 : 0; for (const m of [H.pm, H.c, H.g, H.w]) if (m) m.envMapRotation.y = view.yaw || 0;
   },
   /* světlo reflektorů ve vzduchu: jemné kužely, za deště a v mlze silnější */
   kuzely(sc, N) {
@@ -2144,10 +2145,34 @@ const STATIONS = [
   { id: 'video', n: 'Do videa', d: 'desky volné po celém světě', k: ['c4', 'd4', 'c7', 'c6'] },
   { id: 'vlastni', n: 'Vlastní desky', d: 'z vašeho počítače', k: [] }, { id: 'off', n: 'Ticho', d: 'rádio je vypnuté', k: [] }
 ];
+/* Telefon: iPhone nepustí new Audio() bez klepnutí (scénky začínají samy), nedovolí mu měnit hlasitost a podle vypínače na boku střídá režim zvuku.
+   Deska se proto rozbalí do paměti (24 kHz, starým deskám to stačí) a hraje stejnou cestou jako hlasy. Zvenku se chová jako new Audio(). */
+const ZVUK_LEHCE = TELEFON || (() => { try { const a = new Audio(); a.volume = .5; return a.volume !== .5; } catch (e) { return false; } })();
+const deskaZPameti = u0 => {
+  let S = '', buf = null, s = null, g = null, pos = 0, t0 = 0, chci = false, ceka = false, konec = false, chyba = 0, V = 1, R = 1, smycka = false, n = 0; const L = [], A = () => audio.ctx;
+  const ven = () => { if (!g && A()) { g = A().createGain(); g.gain.value = V; g.connect(A().destination); } return g; }, ted = () => { const t = s ? pos + (A().currentTime - t0) * R : pos; return buf && smycka ? t % buf.duration : t; };
+  const rekni = k => { for (const l of L.slice()) if (l.k === k) { if (l.o && l.o.once) L.splice(L.indexOf(l), 1); l.f.call(a); } };
+  const stuj = () => { if (!s) return; pos = ted(); s.onended = null; try { s.stop(); } catch (e) { /* už stojí */ } s.disconnect(); s = null; };
+  const hraj = () => { if (!chci || !buf || s || !ven()) return; if (pos >= buf.duration) pos = 0; const q = s = A().createBufferSource(); q.buffer = buf; q.loop = smycka; q.playbackRate.value = R; q.connect(g); q.onended = () => { if (s !== q) return; q.disconnect(); s = null; pos = 0; chci = false; konec = true; rekni('ended'); }; t0 = A().currentTime; q.start(0, pos); };
+  const nacti = async () => { const j = ++n; ceka = true; chyba = 0; try { const o = await fetch(S); if (!o.ok) throw new Error('deska ' + o.status); let b = await o.arrayBuffer(); if (b.byteLength > 6e6) b = b.slice(0, 6e6); // dlouhá vlastní deska by zaplnila paměť telefonu
+    b = await new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 24000).decodeAudioData(b); if (j !== n) return; buf = b; ceka = false; rekni('loadedmetadata'); hraj(); } catch (e) { if (j === n) { ceka = false; chyba = performance.now(); } } };
+  const a = {
+    preload: '', preservesPitch: false, addEventListener(k, f, o) { L.push({ k, f, o }); },
+    get src() { return S; }, set src(u) { stuj(); S = u; buf = null; pos = 0; chci = konec = ceka = false; n++; if (u) nacti(); },
+    get volume() { return V; }, set volume(v) { if (v === V) return; V = v; if (g) g.gain.setTargetAtTime(v, A().currentTime, .02); },
+    get playbackRate() { return R; }, set playbackRate(v) { if (v === R) return; if (s) { pos = ted(); t0 = A().currentTime; s.playbackRate.value = v; } R = v; },
+    get loop() { return smycka; }, set loop(v) { smycka = v; if (s) s.loop = v; },
+    get currentTime() { return ted(); }, set currentTime(v) { stuj(); pos = v; hraj(); },
+    get duration() { return buf ? buf.duration : NaN; }, get paused() { return !chci; }, get ended() { return konec; }, get ceka() { return ceka; },
+    play() { chci = true; konec = false; if (chyba && performance.now() - chyba > 5000) nacti(); hraj(); return Promise.resolve(); }, pause() { chci = false; stuj(); },
+    vystup() { ven().disconnect(); return g; } // kdo chce desku pustit přes vlastní filtry
+  };
+  if (u0) a.src = u0; return a;
+};
 /* Přehrávač desky. Cloudflare neposílá soubory po částech a Safari bez toho zvuk přes adresu nepřehraje, jinde nejde přetáčet.
    Deska se proto stáhne celá a hraje se z paměti; stažené zůstávají. Zvenku se chová jako obyčejné new Audio(). */
 const deska = (() => {
-  const M = HTMLMediaElement.prototype, D = k => Object.getOwnPropertyDescriptor(M, k), src = D('src'), paused = D('paused'), mam = new Map();
+  if (ZVUK_LEHCE) return deskaZPameti; const M = HTMLMediaElement.prototype, D = k => Object.getOwnPropertyDescriptor(M, k), src = D('src'), paused = D('paused'), mam = new Map();
   const stahni = u => { let s = mam.get(u); if (!s) { s = fetch(u).then(r => { if (!r.ok) throw new Error('deska ' + r.status); return r.blob(); }).then(b => URL.createObjectURL(b)); mam.set(u, s); s.catch(() => mam.delete(u)); } return s; };
   return u0 => {
     const a = new Audio(); let S = '', chci = false, ceka = false, n = 0; const hraj = () => M.play.call(a);
@@ -2212,7 +2237,7 @@ const vox = {
   hush(sec = .16) { const v = this.now; this.now = null; if (v) { try { const t = audio.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, sec / 3); v.s.stop(t + sec); } catch (e) { /* už dohrálo */ } } },
   async say(p, text, id) {
     if (!audio.ctx || !this.clips) return; const k = this.key(p, text); if (!k) return; const F = meP(), at = () => { const dx = p.x - F.x, dz = p.z - F.z, d = p.far ? 0 : Math.hypot(dx, dz); return [d, Math.atan2(dx, dz) - (hero.on ? footYaw : camYaw)]; };
-    try { const b = await this.get(k); if (id !== rec.id) return; const A = audio.ctx, s = A.createBufferSource(), g = A.createGain(), pn = A.createStereoPanner(), [d, a] = at(); s.buffer = b; p.vr ??= p.vk || p.char ? 1 : .965 + Math.random() * .07; s.playbackRate.value = p.vr; pn.pan.value = p.far ? 0 : clamp(-Math.sin(a) * Math.min(1, d / 5) * .7, -.7, .7); g.gain.value = clamp(1.1 / (1 + (d / 8) ** 1.7), 0, 1); s.connect(g); g.connect(pn); pn.connect(audio.voice); if (!p.far) this.ozvena(pn, d); s.start(); const L = b.duration / p.vr; this.now = { s, g, id }; this.log && this.log.push([A.currentTime, L, id]); rec.until = gameT + L + .12; p.talk = L; const q = people.bubbles.find(q => q.p === p); if (q) q.t = L + .4; if (rec.sub) rec.sub = L + .5; s.onended = () => { if (this.now && this.now.id === id) this.now = null; if (rec.id === id) rec.until = Math.min(rec.until, gameT + .1); }; } catch (e) { /* bez hlasu se hra obejde */ }
+    try { const b = await this.get(k); if (id !== rec.id) return; const A = audio.ctx, s = A.createBufferSource(), g = A.createGain(), pn = A.createStereoPanner(), [d, a] = at(); s.buffer = b; p.vr ??= p.vk || p.char ? 1 : .965 + Math.random() * .07; s.playbackRate.value = p.vr; pn.pan.value = p.far ? 0 : clamp(-Math.sin(a) * Math.min(1, d / 5) * .7, -.7, .7); g.gain.value = clamp(1.1 / (1 + (d / 8) ** 1.7), 0, 1); s.connect(g); g.connect(pn); pn.connect(audio.voice); if (!p.far && !ZVUK_LEHCE) this.ozvena(pn, d); s.start(); const L = b.duration / p.vr; this.now = { s, g, id }; this.log && this.log.push([A.currentTime, L, id]); rec.until = gameT + L + .12; p.talk = L; const q = people.bubbles.find(q => q.p === p); if (q) q.t = L + .4; if (rec.sub) rec.sub = L + .5; s.onended = () => { if (this.now && this.now.id === id) this.now = null; if (rec.id === id) rec.until = Math.min(rec.until, gameT + .1); }; } catch (e) { /* bez hlasu se hra obejde */ }
   }
 };
 const rec = { id: 0, prio: -1, until: 0, quiet: 0, q: [], sub: 0, busy() { return gameT < this.until; } };
@@ -2802,6 +2827,7 @@ vec3 misto() { vec3 p = position * 2.0479375; if (aB.w > 49.5) { vec4 v = texelF
   },
   zapni() { if (this.on) return; if (this.M) { this.priprav(scene); this.on = true; drawPeople(); return; } this.nacti().then(async () => { if (!this.M) return; this.priprav(scene); try { await renderer.compileAsync(this.G, camera, scene); } catch (e) { /* přeloží se při prvním snímku */ } this.on = true; }); }, // když se stahují déle, vymění se až za hry
   start() { for (const q of this.vse || []) q.n = 0; this.n = 0; this.vol = 0; },
+  ridic() { if (this.on && !hero.on && carMesh && (carMesh.P.open || !CAMS[camMode].hood)) this.zaVolantem(); }, // volá se po posunu vozu i na konci drawPeople, které postavy počítá od nuly a řidiče by jinak smazalo
   zaVolantem() { // za volantem sedí tentýž šofér, jaký chodí pěšky (v zavřeném voze je vidět okny, viz AUTA.okna); přidá se až po posunu vozu, aby v jízdě nezaostával
     if (this.vol) return; this.vol = 1; const h = this.ri ||= Object.assign(Object.create(hero), { on: false, pose: 'sit', act: 'volant', actW: true, mv: 0, gun: false, plave: null, vzd: false, hide: false, talk: 0, noHat: false }), P = carMesh.P; _te.set(-view.pitch, 0, -view.roll, 'YXZ'); if (P.open) _pv.set(-.28, -.03, -.47); else _pv.set(-.3, P.H - 1.57, P.zt - .47); _pv.applyEuler(_te).applyEuler(_te.set(0, view.yaw, 0, 'YXZ')); Object.assign(h, { x: view.x + _pv.x, y: view.y + _pv.y, z: view.z + _pv.z, yaw: view.yaw, fall: view.pitch, nak: -view.roll }); drawPerson(h); for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } this.posli();
   },
@@ -2937,12 +2963,12 @@ function drawPerson(p) {
 }
 function drawPeople() {
   for (const k in people.parts) _cnt[k] = 0; LIDE.start(); const F = meP(); for (const p of people.list) if (here(p) && (p.room || Math.hypot(p.x - F.x, p.z - F.z) < 130)) drawPerson(p); lifeDraw(); sideDraw(); roomDraw(); REKA.kresli(); if (hero.on && (BOAT.on || !hero.hide)) drawPerson(hero);
-  for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } LIDE.posli();
+  for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } LIDE.posli(); LIDE.ridic();
 }
 function updateBubbles(dt) {
-  const used = []; for (const b of people.bubbles.slice()) {
+  const used = [], tl = DOT.on, B = people.bubbles.slice(); if (tl) B.reverse(); for (const b of B) { // na telefonu má přednost nejnovější
     b.t -= dt; const p = b.p, d = Math.hypot(p.x - camera.position.x, p.z - camera.position.z); if (b.t <= 0 || d > 48 || !here(p)) { dropBubble(b); continue; }
-    _t.set(p.x, (p.st === 'fly' ? p.y : groundH(p.x, p.z)) + (p.pose === 'sit' ? 1.62 : 2.08) * p.h, p.z).project(camera); const vis = _t.z < 1 && Math.abs(_t.x) < 1.05; b.el.style.opacity = vis ? Math.min(1, b.t * 3) : 0; const k = clamp(9 / d, .7, 1.05), x = clamp((_t.x + 1) / 2 * innerWidth, 150, innerWidth - 150), h = b.el.offsetHeight * k + 12; let y = clamp((1 - _t.y) / 2 * innerHeight, 90, innerHeight - 60); for (const u of used) if (Math.abs(u[0] - x) < 250 && y > u[1] - u[2] && y - h < u[1]) y = u[1] - u[2]; y = Math.max(y, h); used.push([x, y, h]); b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;
+    _t.set(p.x, (p.st === 'fly' ? p.y : groundH(p.x, p.z)) + (p.pose === 'sit' ? 1.62 : 2.08) * p.h, p.z).project(camera); const vis = _t.z < 1 && Math.abs(_t.x) < 1.05; b.el.style.opacity = vis ? Math.min(1, b.t * 3) : 0; const k = clamp(9 / d, tl ? .85 : .7, 1.05); let x = clamp((_t.x + 1) / 2 * innerWidth, 150, innerWidth - 150); const h = b.el.offsetHeight * k + 12; let y = clamp((1 - _t.y) / 2 * innerHeight, 90, innerHeight - 60); for (const u of used) if (Math.abs(u[0] - x) < 250 && y > u[1] - u[2] && y - h < u[1]) y = u[1] - u[2]; y = Math.max(y, h); if (tl) { const m = ROZV.bublina(b, x, y, k, used); if (!m) { b.el.style.opacity = 0; continue; } [x, y] = m; } used.push([x, y, h, tl && b.misto]); b.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-100%) scale(${k.toFixed(3)})`;
   }
 }
 /* ============================== NOVÁ HRA ============================== */
@@ -4699,6 +4725,36 @@ const DOT = {
     addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && !this.on) this.start(); }, true); if (TELEFON) this.start();
   }
 };
+/* Nápisy na telefonu: displej je nízký, takže se cedule skládají podle skutečné velikosti pod sebe. Nahoře mapka, úkol, směr, policie a hláška,
+   dole nápověda a titulky. Na malém displeji se dá číst jen jedna věc: mluví-li někdo, jsou vidět jen titulky a hláška počká (čas jí neběží),
+   při hlášce mlčí bubliny a bublina je nejvýš jedna. Podrobnosti úkolu a jméno ulice se ukážou, jen když se změní. */
+const ROZV = {
+  t: 0, cas: 0, schov: false, cte: false, P: [], nove: {},
+  cerstve(k, v, d) { const o = this.nove[k] ||= {}; if (o.v !== v) { o.v = v; o.t = this.cas; } return this.cas - o.t < d; }, // změnilo se to před chvilkou?
+  tick(dt) { if (!DOT.on || (this.t -= dt) > 0) return; this.cas += .1 - this.t; this.t = .1; this.slozit(); },
+  dej(e, o) { for (const k in o) { const v = typeof o[k] === 'number' ? Math.round(o[k]) + 'px' : o[k]; if (e.style[k] !== v) e.style[k] = v; } },
+  slozit() {
+    const mluvi = $('rec').classList.contains('on') && !!$('rec').offsetHeight, text = mluvi || $('toast').classList.contains('on'), b2 = $('tx2').textContent; this.cte = text;
+    $('taxi').classList.toggle('strucne', !this.cerstve('ukol', $('tx1').textContent, 6) && !/\d/.test(b2) || text); $('rank').style.display = DR.d > .4 ? '' : 'none';
+    const W = innerWidth, H = innerHeight, q = id => { const r = $(id).getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, on = id => $(id).classList.contains('on'), P = this.P = [], mini = q('mini'), taxi = q('taxi'), hor = q('dhor'), l = Math.max(mini.r, 0) + 10, p = (hor.w ? hor.x : W) - 10; P.push(mini, taxi, hor);
+    let y = Math.max(taxi.b, 0) + 8; const stred = (w, dole) => { const a = dole ? l : taxi.r + 8, x = clamp(W / 2, a + w / 2, Math.max(a + w / 2, p - w / 2)); return x; }; // střed cedule mezi levým a pravým blokem
+    if (on('dir')) { const w = $('dir').offsetWidth * .72, h = $('dir').offsetHeight * .72, vedle = w <= p - taxi.r - 8, t = vedle ? mini.y - 2 : y, x = stred(w, !vedle), ne = on('heat'); this.dej($('dir'), { left: x, top: t, visibility: ne ? 'hidden' : '' }); if (!ne) P.push({ x: x - w / 2, r: x + w / 2, y: t, b: t + h }); if (!ne) y = Math.max(y, t + h + 6); } // honička má přednost před šipkou
+    if (on('heat')) { const e = $('heat'), w = e.offsetWidth, h = e.offsetHeight, x = stred(w, true) - w / 2, ne = on('rec') && y + h > (hero.on ? H - 10 : q('speedo').y - 6) - $('rec').offsetHeight; this.dej(e, { left: x, right: 'auto', top: y, visibility: ne ? 'hidden' : '' }); if (!ne) { P.push({ x, r: x + w, y, b: y + h }); y += h + 6; } }
+    { const e = $('district'), h = e.offsetHeight, w = e.offsetWidth, kryje = mini.x + w > taxi.x - 4 && taxi.b > mini.b, t = kryje ? taxi.b + 6 : mini.b + 5, ano = this.cerstve('ulice', e.firstElementChild.textContent, 5) && !text; this.dej(e, { top: t, opacity: ano ? '' : '0' }); if (ano) P.push({ x: mini.x, r: mini.x + w, y: t, b: t + h }); }
+    let d = 10; if (!hero.on) { const s = q('speedo'); if (s.h) { P.push(s); d = H - s.y + 6; } }
+    const ne = mluvi; this.dej($('hint'), { visibility: ne ? 'hidden' : '' }); // tlačítko Akce zůstává, nápověda se vrátí po větě
+    if (on('hint') && !ne) { const e = $('hint'), w = e.offsetWidth, h = e.offsetHeight; if (hero.on) d = 20; this.dej(e, { bottom: d }); P.push({ x: (W - w) / 2, r: (W + w) / 2, y: H - d - h, b: H - d }); d += h + 6; }
+    let strop = H; if (on('rec') && $('rec').offsetHeight) { const e = $('rec'), w = e.offsetWidth, h = e.offsetHeight; this.dej(e, { bottom: d }); strop = H - d - h; P.push({ x: (W - w) / 2, r: (W + w) / 2, y: strop, b: H - d }); }
+    this.schov = false; if (on('toast')) { const e = $('toast'), w = e.offsetWidth, h = e.offsetHeight, x = stred(w, true); this.dej(e, { left: x, top: y }); this.schov = mluvi || y + h + 4 > strop; if (!this.schov) P.push({ x: x - w / 2, r: x + w / 2, y, b: y + h }); } this.dej($('toast'), { visibility: this.schov ? 'hidden' : '' });
+    for (const id of ['dgas', 'dbrz', 'dact', 'dskok']) { const r = q(id); if (r.w) P.push(r); }
+  },
+  bublina(b, x, y, k, used) { // [x, y] volného místa co nejblíž nad hlavou, nebo null
+    if (this.cte || used.length) return null;
+    const w = b.el.offsetWidth * k, h = b.el.offsetHeight * k + 8, L = [...this.P, ...used.map(u => u[3]).filter(Boolean)]; x = clamp(x, w / 2 + 8, innerWidth - w / 2 - 8);
+    const kolize = (a, c) => L.find(o => a - w / 2 < o.r + 4 && a + w / 2 > o.x - 4 && c - h < o.b + 4 && c > o.y - 4); for (const dx of [0, -70, 70, -140, 140]) { const a = clamp(x + dx, w / 2 + 8, innerWidth - w / 2 - 8); let c = y; for (let i = 0; i < 5; i++) { const o = kolize(a, c); if (!o) { if (c - h > 4 && c < innerHeight - 40 && Math.abs(c - y) < 110) { b.misto = { x: a - w / 2, r: a + w / 2, y: c - h, b: c }; return [a, c]; } break; } c = c > (o.y + o.b) / 2 + h / 2 ? o.b + h + 5 : o.y - 5; } }
+    return null;
+  }
+};
 /* mapa prsty: jeden posouvá, dva přibližují, klepnutí zadá cíl */
 const MAPA = { P: new Map(), d: 0, far: false,
   bind() { // klik je klik, i když při něm ruka na touchpadu kousek ujede
@@ -5322,7 +5378,7 @@ const CUT = {
     const o = this.on, H = S.flatMap(s => s.say ? [].concat(s.say) : []).map(k => { const [w, t] = STORY_L[k], p = w === 'rozhlas' ? RADIO_P : { vk: w, sex: CAST[w] ? CAST[w].sex : 'm' }; return vox.predem(t, p); }); o.cek = 1; o.od = performance.now(); $('fade').style.opacity = 1; o.hlasy = false; Promise.all(H).then(() => { o.hlasy = true; });
   },
   pripraveno(o) { // volá se každý snímek, dokud je tma
-    const s = o.S[0], ms = performance.now() - o.od; if (o.cek === 1) { o.cek = 2; this.zaber(s, 0); o.sh = false; const c = renderer.compileAsync(scene, camera); c.then(() => { o.sh = true; }, () => { o.sh = true; }); } if (!(o.sh && o.hlasy) && ms < 3000) return false; if (o.cek === 2) { o.cek = 3; return false; } o.cek = 0; o.svit = .5; if (s.say) this.rekni(s); return true;
+    const s = o.S[0], ms = performance.now() - o.od; if (o.cek === 1) { o.cek = 2; this.zaber(s, 0); o.sh = false; const c = renderer.compileAsync(scene, camera); c.then(() => { o.sh = true; }, () => { o.sh = true; }); } if (!(o.sh && o.hlasy && !(this.mus && this.mus.ceka)) && ms < 3000) return false; if (o.cek === 2) { o.cek = 3; return false; } o.cek = 0; o.svit = .5; if (s.say) this.rekni(s); return true;
   },
   zaber(s, k) { const G = p => s.abs || inside ? p[1] + (inside ? VY : 0) : p[1] + baseH(p[0], p[2]), M3 = (a, b) => b ? [lerp(a[0], b[0], k), lerp(G(a), G(b), k), lerp(a[2], b[2], k)] : [a[0], G(a), a[2]]; camera.up.set(0, 1, 0); camera.position.set(...M3(s.cam, s.cam2)); camera.lookAt(...M3(s.look, s.look2)); const f = s.fov || 46; if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); } camera.updateMatrixWorld(); },
   fin() { const o = this.on; if (!o) return; $('fade').style.opacity = 0; for (const l of o.sv) vratSvetlo(l); for (const p of o.ppl) { const i = people.list.indexOf(p); if (i >= 0) people.list.splice(i, 1); } for (const m of o.tmp) scene.remove(m); vox.hush(); rec.until = 0; rec.q.length = 0; rec.sub = .01; hero.act = null; hero.hide = false; this.on = this.F = null; near1 = null; document.body.classList.remove('cut'); $('cutt').classList.remove('on'); state = 'play'; document.body.classList.add('playing'); playT = performance.now(); MOUSE.lock(); o.end && o.end(); },
@@ -5519,16 +5575,16 @@ const VCHODY = {
 
 /* ============================== PŘEHLED: JEDNA HLÁŠKA, JEDEN CÍL, PŘÍBĚH VŽDY PO RUCE ============================== */
 /* ---- hlášky jdou po jedné a nechají se přečíst ---- */
-const HL = { q: [], t: '', kr: false, T: 0, mez: 0, pozd: [] }, naCteni = t => clamp(1.2 + t.split(/\s+/).length * .36, 2.2, 8);
+const HL = { q: [], t: '', kr: false, T: 0, mez: 0, pozd: [] }, naCteni = t => clamp(1.2 + t.split(/\s+/).length * .36, 2.2, 8) * (DOT.on ? 1.3 : 1); // na telefonu se u toho i hraje
 function hlaska(t, d) {
   t = String(t || ''); if (!t || (HL.t === t && HL.T > 0) || HL.q.some(q => q.t === t)) return; const kr = d <= 2.4; if (kr) { if (HL.T > 0 && !HL.kr) return; hlasUkaz(t, Math.max(d, 1.2), true); return; }
   HL.q.push({ t, d: Math.max(d, naCteni(t)), k: performance.now() }); while (HL.q.length > 3) HL.q.shift();
 }
 function hlasUkaz(t, d, kr) { HL.t = t; HL.T = d; HL.kr = kr; const e = $('toast'); e.textContent = dotText(t); e.classList.add('on'); document.body.classList.add('hlaska'); }
 function hlasTick(dt) {
-  if (HL.T > 0) { HL.T -= HL.q.length && HL.kr ? dt * 2 : dt; if (HL.T <= 0) { $('toast').classList.remove('on'); document.body.classList.remove('hlaska'); HL.mez = .35; } return; } if ((HL.mez -= dt) > 0) return;
+  ROZV.tick(dt); if (ROZV.schov) return; if (HL.T > 0) { HL.T -= HL.q.length && HL.kr ? dt * 2 : dt; if (HL.T <= 0) { $('toast').classList.remove('on'); document.body.classList.remove('hlaska'); HL.mez = .35; } return; } if ((HL.mez -= dt) > 0) return;
   if (HL.pozd.length && !HL.q.length && !STORY.busy() && !RACE.on && !ACT.lvl && !TAXI.ride) { const L = HL.pozd.splice(0); hlasUkaz(L.length > 1 ? 'Mezitím: ' + L.join(', ') : L[0][0].toUpperCase() + L[0].slice(1), naCteni(L.join(' ')), false); return; }
-  const q = HL.q[0]; if (!q) return; const ceka = (performance.now() - q.k) / 1000; if (rec.busy() && rec.prio > 1 && ceka < 5) return; HL.q.shift(); hlasUkaz(q.t, q.d, false); // nejdřív doříct, potom číst
+  const q = HL.q[0]; if (!q) return; const ceka = (performance.now() - q.k) / 1000; if (rec.busy() && rec.prio > 1 && ceka < (DOT.on ? 14 : 5)) return; HL.q.shift(); hlasUkaz(q.t, q.d, false); // nejdřív doříct, potom číst
 }
 const hlasPak = t => { if (!HL.pozd.includes(t)) HL.pozd.push(t); while (HL.pozd.length > 3) HL.pozd.shift(); }; // úrovně a denní úkoly počkají, až bude klid
 
@@ -5956,7 +6012,7 @@ const VYZDOBA = {
 };
 /* ---- co se dá uvnitř dělat: jen věci, které mají smysl ---- */
 const pohled = (U, x, z, r, t, txt, S) => U.act(x, z, r, t, () => { const o = { t: Math.max(7, 2.5 + txt.split(' ').length * .3), fov: 44, ...S, on: () => { hero.hide = true; popisek(S.n || t.replace(/^\S+ /, ''), txt); } }; CUT.play([o], () => { popisek(); const k = 'vid_' + t; if (!EXT[k]) { EXT[k] = 1; addXp(4); saveTaxi(); } }); });
-function popisek(t, s) { let e = $('popis'); if (!e) { e = document.createElement('div'); e.id = 'popis'; e.append(document.createElement('b'), document.createElement('span')); $('cut').append(e); } if (t) { e.firstChild.textContent = t[0].toUpperCase() + t.slice(1); e.lastChild.textContent = s; } e.classList.toggle('on', !!t); }
+function popisek(t, s) { let e = $('popis'); if (!e) { e = document.createElement('div'); e.id = 'popis'; e.append(document.createElement('b'), document.createElement('span')); $('cut').append(e); } if (t) { e.firstChild.textContent = t[0].toUpperCase() + t.slice(1); e.lastChild.textContent = s; } e.classList.toggle('on', !!t); document.body.classList.toggle('popis', !!t); }
 { const f0 = CUT.fin; CUT.fin = function () { popisek(); f0.call(this); }; }
 const PRYC = { hospoda: /kamen|rvačku/, hosp2: /kamen|rvačku/, hosp3: /kamen|rvačku/, tyn: /Tychona|křtitelnici|oltář/, vit: /mauzoleum|náhrobek|kaple|Muchovo|rozetu|Triforium/, mikulas: /kopule|strop|oltář/, divadlo: /bravo|lustr/, kavarna: /noviny|kašny/, muzeum: /vitrínu/, velryba: /velrybě|kostry/, synagoga: /svatostánek|Golem|korouhev/, orloj: /klikou/ };
 const DELAT = {
@@ -6011,7 +6067,7 @@ const DIVADLO = {
 /* ---- pěší procházka není němá: tichá dobová deska z dálky a jednou za čas pes ---- */
 const ULICE = {
   L: ['v3', 'n6', 't4', 'n19', 't3', 'n14', 'v1', 'c4', 'n15', 'v2', 'n20', 'c7'], i: Math.floor(Math.random() * 12), el: null, g: null, mez: 6, want: 0, pes: 60, B: null,
-  dalsi() { const T = gram.T || {}, L = this.L.filter(k => T[k]); if (!L.length) L.push(...Object.keys(T)); if (!L.length || !audio.ctx || !audio.master) return; const k = L[this.i++ % L.length]; try { if (!this.el) { const A = audio.ctx, a = this.el = deska(), s = A.createMediaElementSource(a), f = A.createBiquadFilter(), h = A.createBiquadFilter(); this.g = A.createGain(); this.g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = .4; h.type = 'highpass'; h.frequency.value = 160; s.connect(f); f.connect(h); h.connect(this.g); this.g.connect(audio.master); a.addEventListener('ended', () => { this.mez = 9 + Math.random() * 14; this.hraje = false; }); } const st = this.obj; this.obj = gram.url(k); this.el.src = this.obj; if (st) setTimeout(() => URL.revokeObjectURL(st), 3000); this.hraje = true; this.el.play().catch(() => { this.hraje = false; this.mez = 8; }); } catch (e) { this.mez = 60; } },
+  dalsi() { const T = gram.T || {}, L = this.L.filter(k => T[k]); if (!L.length) L.push(...Object.keys(T)); if (!L.length || !audio.ctx || !audio.master) return; const k = L[this.i++ % L.length]; try { if (!this.el) { const A = audio.ctx, a = this.el = deska(), s = a.vystup ? a.vystup() : A.createMediaElementSource(a), f = A.createBiquadFilter(), h = A.createBiquadFilter(); this.g = A.createGain(); this.g.gain.value = 0; f.type = 'lowpass'; f.frequency.value = 2600; f.Q.value = .4; h.type = 'highpass'; h.frequency.value = 160; s.connect(f); f.connect(h); h.connect(this.g); this.g.connect(audio.master); a.addEventListener('ended', () => { this.mez = 9 + Math.random() * 14; this.hraje = false; }); } const st = this.obj; this.obj = gram.url(k); this.el.src = this.obj; if (st) setTimeout(() => URL.revokeObjectURL(st), 3000); this.hraje = true; this.el.play().catch(() => { this.hraje = false; this.mez = 8; }); } catch (e) { this.mez = 60; } },
   tick(dt) {
     const chodim = state === 'play' && hero.on && !showMap && !document.hidden && gram.st !== 'off' && !CUT.on && !VN.mode && (!inside || !/^hosp/.test(inside.id)) && !(inside && inside.id === 'byt'), blizko = LIVE.sc.some(s => s.kind === 'kolo' && Math.hypot(s.x - hero.x, s.z - hero.z) < 34) || ACT.par && Math.hypot((ACT.par.x || 0) - hero.x, (ACT.par.z || 0) - hero.z) < 80 || ACT.lvl || RACE.on; if (chodim && !this.hraje && (this.mez -= dt) < 0) this.dalsi(); if (!this.g) { this.stekot(dt); return; } const w = chodim && !blizko ? VOL.hudba / 100 * .1 * (rec.busy() ? .3 : 1) * (inside ? .8 : 1) : 0; this.g.gain.setTargetAtTime(w, audio.ctx.currentTime, w ? 1.6 : .5); this.ticho = w ? 0 : (this.ticho || 0) + dt; if (this.hraje) { if (this.ticho > 3 && !this.el.paused) this.el.pause(); else if (w && this.el.paused && !this.el.ended) this.el.play().catch(() => {}); } this.stekot(dt);
   },
@@ -6568,7 +6624,7 @@ const MOT = {
     this.lp = A.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 1200; this.lp.Q.value = .5; this.eng = g(0); this.lp.connect(this.eng); this.eng.connect(a.loops); this.L = this.rada.map(() => { const q = g(0); q.connect(this.lp); return { q, s: null }; });
     const sm = (b, dst, r = 1) => { const s = A.createBufferSource(); s.buffer = b; s.loop = true; s.playbackRate.value = r; s.connect(dst); s.start(0, Math.random() * b.duration); return s; }; this.sm = sm; this.dg = g(0); this.dg.connect(a.loops); this.ds = sm(this.buf(this.hot.dl || this.dlazba()), this.dg);
     this.cg = g(0); this.cl = A.createBiquadFilter(); this.cl.type = 'lowpass'; this.cl.connect(this.cg); this.cg.connect(a.loops); this.cs = sm(this.buf(this.hot.jine || this.smycka(1400, this.druh.sarka, 21)), this.cl);
-    const ir = A.createBuffer(2, A.sampleRate * .7, A.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) { const t = i / A.sampleRate; q[i] = (Math.random() * 2 - 1) * Math.exp(-t * 8.5) * (t < .018 ? 0 : 1); } } this.ul = A.createConvolver(); this.ul.buffer = ir; const uw = g(.3), uf = A.createBiquadFilter(); uf.type = 'lowpass'; uf.frequency.value = 2600; this.ul.connect(uf); uf.connect(uw); uw.connect(a.master); // ozvěna ulice
+    const ir = A.createBuffer(2, A.sampleRate * .7, A.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) { const t = i / A.sampleRate; q[i] = (Math.random() * 2 - 1) * Math.exp(-t * 8.5) * (t < .018 ? 0 : 1); } } this.ul = ZVUK_LEHCE ? g(0) : A.createConvolver(); if (!ZVUK_LEHCE) this.ul.buffer = ir; const uw = g(.3), uf = A.createBiquadFilter(); uf.type = 'lowpass'; uf.frequency.value = 2600; if (!ZVUK_LEHCE) { this.ul.connect(uf); uf.connect(uw); uw.connect(a.master); } // ozvěna ulice
     this.kb = {}; for (const [k, f, D] of this.KL) this.kb[k] = this.buf(this.hot['k' + k] || this.klakson(f, D, k === 'ga' ? .2 : .1, 3 + f));
   },
   hot: {}, vlny(id, i) { const k = id + i; return this.hot[k] ||= this.smycka(this.rada[i], this.druh[id] || this.druh.sarka); }, dofronty(id) { const h = this.hot; for (let i = 0; i < 5; i++) GK.fr.push(() => this.vlny(id, i)); GK.fr.push(() => { h.dl ||= this.dlazba(); }, () => { h.jine ||= this.smycka(1400, this.druh.sarka, 21); }); for (const [k, f, D] of this.KL) GK.fr.push(() => { h['k' + k] ||= this.klakson(f, D, k === 'ga' ? .2 : .1, 3 + f); }); }, // co si hra vyžádá dřív, spočítá se hned
@@ -6576,6 +6632,7 @@ const MOT = {
   nacti(id) { this.id = id; this.fr = [1, 2, 3, 0, 4]; this.fc = 0; this.D = this.druh[id] || this.druh.sarka; for (const l of this.L) if (l.s) { l.s.stop(); l.s = null; } },
   tick(v) {
     if (!this.A || (this.pul = !this.pul)) return; const t = this.A.currentTime; if (this.id !== carId) this.nacti(carId); if (this.fr.length && !hero.on && (this.hot[this.id + this.fr[0]] || ++this.fc % 6 === 0)) { const i = this.fr.shift(); this.L[i].s = this.sm(this.buf(this.vlny(this.id, i)), this.L[i].q); }
+    if (ZVUK_LEHCE) { const j = !hero.on || !!JIZ.c; this.klid = j ? 0 : (this.klid || 0) + 1; if (j !== this.zap && (j || this.klid > 30)) { this.zap = j; for (const q of [this.eng, this.dg]) if (j) q.connect(audio.loops); else q.disconnect(); } } // pěšky se motor vůbec nepočítá
     const on = state === 'play' && !hero.on ? 1 : 0, r = clamp(v.rpm + (Math.random() - .5) * 14, 420, 4400), R = this.rada, sp = Math.abs(v.speed); let i = 0; while (i < 3 && r > R[i + 1]) i++; const u = clamp(Math.log(r / R[i]) / Math.log(R[i + 1] / R[i]), 0, 1); const mk = this.re ? .42 : 1; if (this.re) NAHR.motor(r, t); this.L.forEach((l, k) => { l.q.gain.setTargetAtTime(mk * (k === i ? Math.cos(u * 1.571) : k === i + 1 ? Math.sin(u * 1.571) : 0), t, .04); if (l.s) l.s.playbackRate.setTargetAtTime(clamp(r / R[k], .4, 2.2), t, .035); });
     const th = clamp(v.thr, 0, 1); this.thr += (th - this.thr) * .22; this.lp.frequency.setTargetAtTime(620 + this.thr * 5200 + r * .55, t, .06); this.eng.gain.setTargetAtTime(on * (.13 + this.thr * .24 + r / 36000), t, .06); if (on && th < .1 && this.th0 > .75 && r > 2500 && Math.random() < .3) { audio.burst(620, .09, .14); setTimeout(() => audio.burst(480, .11, .1), 90 + Math.random() * 130); } this.th0 = th;
     const V = JIZ.c ? Math.abs(JIZ.c.v) * 1.5 : hero.on ? 0 : sp; this.dg.gain.setTargetAtTime((state === 'play' ? 1 : 0) * Math.min(.3, V * .028), t, .1); this.ds.playbackRate.setTargetAtTime(clamp(.35 + V / 11, .35, 1.9), t, .12);
@@ -6598,11 +6655,13 @@ const audio = {
   ctx: null, vol: .7,
   start() {
     if (this.ctx) { this.ctx.resume(); return; }
-    const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)(), g = v => { const n = A.createGain(); n.gain.value = v; return n; };
+    try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* jen Safari: jinak by vypínač na boku iPhonu umlčel hlasy a zvuky */ }
+    const A = this.ctx = new (window.AudioContext || window.webkitAudioContext)(); if (ZVUK_LEHCE) { const f0 = A.createBiquadFilter; A.createBiquadFilter = function () { const f = f0.call(A); for (const k of ['frequency', 'Q', 'gain', 'detune']) try { f[k].automationRate = 'k-rate'; } catch (e) { /* přepočítá se častěji */ } return f; }; }
+    A.addEventListener('statechange', () => { if (A.state !== 'running' && !document.hidden) setTimeout(() => this.probud(), 400); }); const g = v => { const n = A.createGain(); n.gain.value = v; return n; };
     // zvuky města -> ztlumení při řeči -> společný kompresor; hlasy mají vlastní cestu s čitelnějšími středy a nádechem ulice
     const cp = A.createDynamicsCompressor(); cp.threshold.value = -15; cp.knee.value = 12; cp.ratio.value = 3.2; cp.attack.value = .005; cp.release.value = .2; const out = g(.95); cp.connect(out); out.connect(A.destination);
     this.master = g(0); this.duck = g(1); this.master.connect(this.duck); this.fog = A.createBiquadFilter(); this.fog.type = 'lowpass'; this.fog.frequency.value = 20000; this.duck.connect(this.fog); this.fog.connect(cp); this.loops = g(0); this.loops.connect(this.master); this.gv = 0;
-    const hp = A.createBiquadFilter(), eq = A.createBiquadFilter(), wet = g(.085), cv = A.createConvolver(); hp.type = 'highpass'; hp.frequency.value = 105; eq.type = 'peaking'; eq.frequency.value = 2700; eq.Q.value = .8; eq.gain.value = 2.5; this.voice = g(1); this.voice.connect(hp); hp.connect(eq); eq.connect(cp); const ir = A.createBuffer(2, A.sampleRate * .5, A.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / A.sampleRate * 11) * (i < A.sampleRate * .012 ? 0 : 1); } cv.buffer = ir; eq.connect(cv); cv.connect(wet); wet.connect(cp); this.levels();
+    const hp = A.createBiquadFilter(), eq = A.createBiquadFilter(), wet = g(.085), cv = A.createConvolver(); hp.type = 'highpass'; hp.frequency.value = 105; eq.type = 'peaking'; eq.frequency.value = 2700; eq.Q.value = .8; eq.gain.value = 2.5; this.voice = g(1); this.voice.connect(hp); hp.connect(eq); eq.connect(cp); const ir = A.createBuffer(2, A.sampleRate * .5, A.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / A.sampleRate * 11) * (i < A.sampleRate * .012 ? 0 : 1); } if (!ZVUK_LEHCE) { cv.buffer = ir; eq.connect(cv); cv.connect(wet); wet.connect(cp); } this.levels(); // ozvěny jsou na výpočet nejdražší a telefonu se kvůli nim trhaly hlasy
     const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = buf;
     // motor: základní tón zážehů + spodní harmonické + šum sání
     this.lp = A.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 400; this.lp.Q.value = 1.1; this.eng = g(0); this.lp.connect(this.eng); this.eng.connect(this.loops);
@@ -6611,6 +6670,7 @@ const audio = {
     const loop = (type, f, q) => { const s = A.createBufferSource(), b = A.createBiquadFilter(), v = g(0); s.buffer = buf; s.loop = true; b.type = type; b.frequency.value = f; b.Q.value = q; s.connect(b); b.connect(v); v.connect(this.loops); s.start(); return { b, v }; };
     this.skid = loop('bandpass', 950, 4.5); this.wind = loop('lowpass', 420, .4); this.rain = { v: g(0), s: null }; this.rain.v.connect(this.loops);
   },
+  probud() { const A = this.ctx; if (A && A.state !== 'running' && !document.hidden) { const p = A.resume(); if (p && p.catch) p.catch(() => {}); } }, // po hovoru nebo zamčení telefonu zvuk naskočí sám, nejpozději při dalším klepnutí
   update(v) {
     if (!this.ctx) return; this.brana(); const t = this.ctx.currentTime, r = v.rpm, f = r / 60 * 3, on = state === 'play' && !hero.on ? 1 : 0; gram.tick(); this.duckTick(t); { const d = state === 'play' && env.wet && env.season !== 'winter'; if (d && !this.rain.s) this.rain.s = SMY.hraj('dest', this.rain.v); this.rain.v.gain.setTargetAtTime(d ? (inside ? .06 : .24) : 0, t, .3); }
     for (const { o, k } of this.osc) o.frequency.setTargetAtTime(f * k, t, .03); this.trem.frequency.setTargetAtTime(r / 60 / 2, t, .05);
@@ -6630,7 +6690,7 @@ const audio = {
   }
 };
 
-napojMotor();
+napojMotor(); for (const t of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(t, () => audio.probud(), true);
 /* ============================== SKUTEČNÉ NAHRÁVKY ==============================
    Tři sady krátkých nahrávek (zvuky/sada-a.ogg, sada-b.ogg, sada-c.ogg) se stáhnou až po spuštění hry a nahradí spočítané zvuky.
    Dokud nedorazí, nebo když se stáhnout nepodaří, hraje dál původní spočítaný zvuk. Zdroje a licence jsou v LICENCE.txt.
@@ -6827,16 +6887,20 @@ function drawMinimap() {
 const MV = { k: 0, x: 0, z: 0, W: 0, H: 0, D: 1, drag: null };
 const MR = BOUND.reduce((a, p) => ({ x0: Math.min(a.x0, p[0] - 34), x1: Math.max(a.x1, p[0] + 34), z0: Math.min(a.z0, p[1] - 34), z1: Math.max(a.z1, p[1] + 34) }), { x0: 1e9, x1: -1e9, z0: 1e9, z1: -1e9 });
 const mapFit = () => Math.min(MV.W / (MR.x1 - MR.x0), MV.H / (MR.z1 - MR.z0)), mapClamp = () => { MV.k = clamp(MV.k, mapFit(), 2.7 * MV.D); const a = MV.W / 2 / MV.k, b = MV.H / 2 / MV.k; MV.x = a * 2 > MR.x1 - MR.x0 ? (MR.x0 + MR.x1) / 2 : clamp(MV.x, MR.x0 + a, MR.x1 - a); MV.z = b * 2 > MR.z1 - MR.z0 ? (MR.z0 + MR.z1) / 2 : clamp(MV.z, MR.z0 + b, MR.z1 - b); };
-function mapSize() { const cv = $('bigmap'), w = Math.round(innerWidth * .94 - 16), h = Math.round(innerHeight * .95 - (innerHeight < 520 ? 104 : 152)); MV.D = Math.min(2, devicePixelRatio); MV.W = Math.round(w * MV.D); MV.H = Math.round(h * MV.D); if (cv.width !== MV.W || cv.height !== MV.H) { cv.width = MV.W; cv.height = MV.H; cv.style.width = w + 'px'; cv.style.height = h + 'px'; } }
+function mapSize() { const cv = $('bigmap'), w = Math.round(innerWidth * .94 - 16), h = Math.round(innerHeight * .95 - (innerHeight < 520 ? 104 : 152) - (DOT.on ? Math.max(0, $('mapf').offsetHeight - 36) : 0)); MV.D = Math.min(2, devicePixelRatio); MV.W = Math.round(w * MV.D); MV.H = Math.round(h * MV.D); if (cv.width !== MV.W || cv.height !== MV.H) { cv.width = MV.W; cv.height = MV.H; cv.style.width = w + 'px'; cv.style.height = h + 'px'; } }
 function openMap() { mapSize(); const F = inside ? { x: hero.back[0], z: hero.back[1] } : me(); MV.k = Math.max(mapFit() * 1.75, .8 * MV.D); MV.x = F.x; MV.z = F.z; if (NAV.goal) { MV.x = (F.x + NAV.goal.x) / 2; MV.z = (F.z + NAV.goal.z) / 2; MV.k = Math.min(MV.k, MV.W / (Math.abs(F.x - NAV.goal.x) + 260), MV.H / (Math.abs(F.z - NAV.goal.z) + 260)); } MV.drag = null; mapClamp(); }
 const mapAt = e => { const b = $('bigmap').getBoundingClientRect(), c = $('bigmap'); return [((e.clientX - b.left - c.clientLeft) * MV.D - MV.W / 2) / MV.k + MV.x, ((e.clientY - b.top - c.clientTop) * MV.D - MV.H / 2) / MV.k + MV.z]; };
 function drawBigMap() {
-  mapSize(); mapClamp(); const { W, H, D, k } = MV, g = $('bigmap').getContext('2d'), X = x => (x - MV.x) * k + W / 2, Z = z => (z - MV.z) * k + H / 2, s = k * MAP_W / MAP_S; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#d9c897'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(mapCanvas, X(MX0), Z(MZ0), MAP_S * s, MAP_H * s); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; { const big = clamp(k / D / .8, .8, 1.35), rot = (n, x, z, an, f, col, w) => { g.save(); g.translate(X(x), Z(z)); g.rotate(an); g.font = `400 ${f}px "League Gothic", sans-serif`; if (w) { g.lineWidth = w; g.strokeStyle = 'rgba(250,243,222,.92)'; g.strokeText(n, 0, 0); } g.fillStyle = col; g.fillText(n, 0, 0); g.restore(); }; rot('V l t a v a', -545, -230, 1.5, 40 * k, 'rgba(40,84,100,.72)', 0); for (const [n, x, z, an, f] of world.labels) { const a = X(x), b = Z(z), h = (f > 20 ? 19 : f > 16 ? 16 : 14) * D * big; if (a < -80 || b < -80 || a > W + 80 || b > H + 80 || (f < 17 && k / D < .62) || (f < 22 && k / D < .42)) continue; rot(n, x, z, an, h, '#4a2c18', 3.5 * D); } } navLine(g, k, -X(MX0), -Z(MZ0), 5 * D);
+  const ulice = [];
+  mapSize(); mapClamp(); const { W, H, D, k } = MV, g = $('bigmap').getContext('2d'), X = x => (x - MV.x) * k + W / 2, Z = z => (z - MV.z) * k + H / 2, s = k * MAP_W / MAP_S; g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#d9c897'; g.fillRect(0, 0, W, H); g.imageSmoothingQuality = 'high'; g.drawImage(mapCanvas, X(MX0), Z(MZ0), MAP_S * s, MAP_H * s); g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; { const big = clamp(k / D / .8, .8, 1.35), rot = (n, x, z, an, f, col, w) => { g.save(); g.translate(X(x), Z(z)); g.rotate(an); g.font = `400 ${f}px "League Gothic", sans-serif`; if (w) { g.lineWidth = w; g.strokeStyle = 'rgba(250,243,222,.92)'; g.strokeText(n, 0, 0); } g.fillStyle = col; g.fillText(n, 0, 0); g.restore(); }; rot('V l t a v a', -545, -230, 1.5, 40 * k, 'rgba(40,84,100,.72)', 0); for (const [n, x, z, an, f] of world.labels) { const a = X(x), b = Z(z), h = (f > 20 ? 19 : f > 16 ? 16 : 14) * D * big; if (a < -80 || b < -80 || a > W + 80 || b > H + 80 || (f < 17 && k / D < .62) || (f < 22 && k / D < .42)) continue; ulice.push([n, a, b, an, h]); } } navLine(g, k, -X(MX0), -Z(MZ0), 5 * D);
   if (k / D > .62) for (const S of ZAST.S) { const x = X(S.cil[0]), y = Z(S.cil[2]), r = clamp(3.2 * k / D, 3, 5.5) * D; if (x < -9 || y < -9 || x > W + 9 || y > H + 9) continue; g.fillStyle = '#fff3d6'; g.strokeStyle = '#b3261e'; g.lineWidth = 1.8 * D; g.beginPath(); g.rect(x - r, y - r, r * 2, r * 2); g.fill(); g.stroke(); g.fillStyle = '#b3261e'; g.font = `700 ${r * 1.7}px "Libre Franklin", sans-serif`; g.fillText('T', x, y + r * .12); }
   for (const t of TRAF.trams) if (t.w[0].x !== undefined) { g.save(); g.translate(X(t.w[0].x), Z(t.w[0].z)); g.rotate(-t.w[0].yaw); g.fillStyle = '#b3261e'; g.strokeStyle = '#fff3d6'; g.lineWidth = 1.5 * D; const l = Math.max(5 * D, 10 * k); g.beginPath(); g.rect(-2.6 * D, -l, 5.2 * D, l * 2); g.fill(); g.stroke(); g.restore(); }
   const put = [], P = world.pois.filter(p => (!p.sq || !SQ.isDone(p.sq)) && naMape(p)).map(p => [p, X(p.x), Z(p.z)]).filter(q => q[1] > -20 && q[1] < W + 20 && q[2] > -20 && q[2] < H + 20), f = 13 * D; for (const [p, x, y] of P) { poiIcon(g, x, y, p.type, (p.type === 'vstup' ? 9 : 8.5) * D, p.k, maVnitrek(p)); put.push([x - 9 * D, y - 9 * D, x + 9 * D, y + 9 * D]); }
   const lab = (n, x, y, col) => { g.font = `700 ${f}px "Libre Franklin", sans-serif`; const w = g.measureText(n).width / 2 + 3 * D; for (const o of [18, -18]) { const b = [x - w, y + o * D - f * .6, x + w, y + o * D + f * .6]; if (put.some(q => q[0] < b[2] && q[2] > b[0] && q[1] < b[3] && q[3] > b[1])) continue; put.push(b); g.lineWidth = 4 * D; g.strokeStyle = 'rgba(251,243,218,.95)'; g.strokeText(n, x, y + o * D); g.fillStyle = col; g.fillText(n, x, y + o * D); return; } };
   const mine = NAV.goal && NAV.goal.kind !== 'fare' ? [X(NAV.goal.x), Z(NAV.goal.z)] : null; if (mine) lab(NAV.goal.label, ...mine, '#a3281d'); P.sort((a, b) => maVnitrek(b[0]) - maVnitrek(a[0])); if (MV.nad && MV.nad.poi) { const q = MV.nad.poi; g.beginPath(); g.arc(X(q.x), Z(q.z), 13 * D, 0, TAU); g.lineWidth = 2.5 * D; g.strokeStyle = '#a3281d'; g.stroke(); lab(q.name || '', X(q.x), Z(q.z), '#a3281d'); } for (const [p, x, y] of P) if ((!mine || p.name !== NAV.goal.label) && (p.type !== 'vstup' || k / D > 1.25)) lab(p.name || POI_INFO[p.type][0], x, y, '#2c1d12');
+  for (const [n, x0, y0, an, h] of ulice) { // jména ulic až nakonec: uhnou štítkům míst i sobě navzájem, a když není kam, vynechají se
+    g.font = `400 ${h}px "League Gothic", sans-serif`; const w = g.measureText(n).width / 2, c = Math.cos(an), q = Math.sin(an), m = Math.max(1, Math.ceil(w / h)), r = h * .5; for (const o of [0, 30, -30, 60, -60]) { const x = x0 + c * o * D, y = y0 + q * o * D, B = []; for (let i = -m; i <= m; i++) { const u = x + c * w * i / m, v = y + q * w * i / m; B.push([u - r, v - r, u + r, v + r]); } if (B.some(b => put.some(z => z[0] < b[2] && z[2] > b[0] && z[1] < b[3] && z[3] > b[1]))) continue; put.push(...B); g.save(); g.translate(x, y); g.rotate(an); g.lineWidth = 3.5 * D; g.strokeStyle = 'rgba(250,243,222,.92)'; g.strokeText(n, 0, 0); g.fillStyle = '#4a2c18'; g.fillText(n, 0, 0); g.restore(); break; }
+  }
   if (TAXI.on && !TAXI.ride) for (const q of TAXI.fares) taxiIcon(g, X(q.x), Z(q.z), 10 * D); if (mine) (PIN.vede() ? pinIcon : flagIcon)(g, ...mine, (PIN.vede() ? 13 : 11) * D, PIN.vede() ? PIN.pad() * D : 0); if (PIN.p && !PIN.vede()) pinIcon(g, X(PIN.p[0]), Z(PIN.p[1]), 13 * D, PIN.pad() * D, true); { const q = !STORY.cur && STORY.start(); if (q) poiIcon(g, X(q[0]), Z(q[1]), 'pribeh', 11 * D); }
   const F = inside ? { x: hero.back[0], z: hero.back[1], yaw: hero.back[2] } : me(); if (hero.on && !inside) { g.save(); g.translate(X(car.x), Z(car.z)); g.rotate(-car.yaw); g.fillStyle = '#7d1d16'; g.strokeStyle = '#fff3d6'; g.lineWidth = 1.5 * D; g.beginPath(); g.rect(-4 * D, -7 * D, 8 * D, 14 * D); g.fill(); g.stroke(); g.restore(); } g.save(); g.translate(X(F.x), Z(F.z)); g.rotate(-F.yaw + Math.PI); g.scale(D * .95, D * .95); g.beginPath(); g.moveTo(0, -15); g.lineTo(10, 12); g.lineTo(0, 7); g.lineTo(-10, 12); g.closePath(); g.fillStyle = '#a3281d'; g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#fff3d6'; g.stroke(); g.restore();
 }
@@ -6976,7 +7040,7 @@ function usadVuz(M, P, v, a, b, k, st) { // karoserie, kola a stín vozu podle j
 }
 function interpolate(k) {
   const a = car.prev, b = car.cur; view.x = lerp(a.x, b.x, k); view.y = lerp(a.y, b.y, k); view.z = lerp(a.z, b.z, k); view.yaw = a.yaw + wrapAngle(b.yaw - a.yaw) * k; view.pitch = lerp(a.pitch, b.pitch, k); view.roll = lerp(a.roll, b.roll, k); const st = lerp(a.steer, b.steer, k);
-  AUTA.obraz(); { const v = !hero.on, C = CAMS[camMode]; if (carMesh.rid) carMesh.rid.visible = v && carMesh.P.open && !LIDE.on; if (v && LIDE.on && (carMesh.P.open || !C.hood)) LIDE.zaVolantem(); } usadVuz(carMesh, car.P, view, a, b, k, st);
+  AUTA.obraz(); { const v = !hero.on; if (carMesh.rid) carMesh.rid.visible = v && carMesh.P.open && !LIDE.on; LIDE.ridic(); } usadVuz(carMesh, car.P, view, a, b, k, st);
 }
 function tick(dt) { // jeden snímek hry
   readInput(); OSTR.tick(); drunkTick(dt); turnAssist(dt); acc = Math.min(acc + dt, .1); if (!inside) while (acc >= STEP) { car.prev = car.cur; if (!hero.on || Math.hypot(car.vx, car.vz) > .05) { const c = car.col; if (c) c.off = true; PODM = !!car.pod; car.step(STEP); PODM = false; if (c) c.off = false; trafHit(); } car.cur = car.pose(); acc -= STEP; }
@@ -7076,7 +7140,7 @@ const BRANA = {
   otevri() {
     const chyt = e => {
       if (this.ok) return; const pan = !this.vaz && e.target.closest && e.target.closest('#menu [data-pan]'); if (pan) { this.pan = pan.dataset.pan; e.preventDefault(); e.stopImmediatePropagation(); return; } const key = e.type === 'keydown'; let b = key ? null : e.target.closest && e.target.closest('#menu button'); if (key) { if (e.code !== 'Enter' || state !== 'menu') return; b = document.activeElement && document.activeElement.closest('#menu button') || [...document.querySelectorAll('#acts button')].find(x => x.offsetParent); }
-      if (!b || b.dataset.pan) return; e.preventDefault(); e.stopImmediatePropagation(); try { audio.start(); } catch (x) { /* zvuk naskočí později */ } this.ceka = b; document.body.classList.add('ceka'); $('priprt').textContent = 'Hned to bude. Hra se spustí sama…';
+      if (!b || b.dataset.pan) return; e.preventDefault(); e.stopImmediatePropagation(); try { audio.start(); } catch (x) { /* zvuk naskočí později */ } if (!SAVE.has()) for (const f of ['desky/n13.ogg', 'zvuky/lide.ogg']) fetch(window.__soubor(f)).catch(() => {}); this.ceka = b; /* hudba úvodní scénky ať je po ruce */ document.body.classList.add('ceka'); $('priprt').textContent = 'Hned to bude. Hra se spustí sama…';
     };
     addEventListener('click', chyt, true); addEventListener('keydown', chyt, true); document.body.classList.add('priprava'); $('load').classList.add('dolu'); setState('menu');
   },
