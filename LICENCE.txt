@@ -21,7 +21,7 @@ Zvuky: skutečné nahrávky, sestříhané a hlasitostně srovnané. Licence jso
     zvon 425172 Audeption; hrom 399656 bajko; déšť 723703 orb1t; noc 275595 rsn267; veslování 588307 Fenodyrie; voda 154881 a píšťalka 154873 pawsound
     potlesk 462362 Breviceps; smích 138112 snakebarney; kašel 348364 FrostyFrost
     kroky, dřevo, papír, řemení: Kenney (kenney.nl); sníh 94337 Ryding; šplouchnutí: sbírka 40 CC0 water splash
-Hlas šoféra: skutečný, namluvil autor hry. Ostatní hlasy: vytvořil počítač, model Supertonic 3 (Supertone Inc., OpenRAIL-M).
+Hlasy postav: vytvořil počítač, model MOSS-TTS-Local-Transformer v1.5 (OpenMOSS, Apache 2.0).
 Písma: League Gothic a Libre Franklin, SIL Open Font License 1.1 (openfontlicense.org).
 Knihovna: three.js, Copyright 2010-2025 Three.js Authors, licence MIT.
 Postavy, firmy a auta jsou vymyšlené.

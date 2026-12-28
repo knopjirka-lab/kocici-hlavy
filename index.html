@@ -24,7 +24,7 @@
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://pansofer.cz/">
 <title>Šofér – Praha 1935</title>
 <link rel="preload" href="pisma/liga-latin.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="pisma/liga-ext.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="knihovny.js?v=1c802b48" as="script"><link rel="modulepreload" href="hra.js?v=de56712e">
+<link rel="preload" href="knihovny.js?v=1c802b48" as="script"><link rel="modulepreload" href="hra.js?v=062ae561">
 <script>
 /* Hlídač startu: když se cokoli pokazí, napíše to na obrazovku místo tichého zamrznutí. */
 (function () {
@@ -39,7 +39,7 @@
 /* Stahování: malé soubory naráz, s ukazatelem a s opakováním, když vypadne spojení. */
 (function () {
   window.__LIDE = ['data/lide.bin?v=f3584d9e', 'data/tvare.webp?v=f9eadcfe']; window.__KUN = 'data/kun.bin?v=7df3b4be';
-  var S = window.__SOUBORY = { mapa: ['data/mapa.bin?v=e8caa9d4', 1352890], trasy: ['data/trasy.bin?v=76a3c1b7', 496644], hlasy: ['data/hlasy.txt?v=c70732cc', 10659] };
+  var S = window.__SOUBORY = { mapa: ['data/mapa.bin?v=e8caa9d4', 1352890], trasy: ['data/trasy.bin?v=76a3c1b7', 496644], hlasy: ['data/hlasy.txt?v=fb06ae28', 9680] };
   var got = {}, js = 0, celkem = 1352890 + 496644 + 650000, ukaz = 0;
   window.__postup = function (f) { if (f <= ukaz) return; ukaz = f; var b = document.querySelectorAll('.pruh i'); for (var i = 0; i < b.length; i++) b[i].style.transform = 'scaleX(' + Math.min(1, f).toFixed(3) + ')'; };
   function secti() { var n = js; for (var k in got) n += got[k]; window.__postup(.5 * Math.min(1, n / celkem)); }
@@ -177,7 +177,7 @@ body.cut #hud{opacity:1}body.cut #hud>*:not(#rec):not(.bub){display:none!importa
 #acts #pribgo{color:var(--zl)}
 #mapf{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 9px;font-size:15px;color:#dfe5f0;cursor:default}#mapf button{padding:6px 14px;font-size:15px;font-weight:600;border-radius:3px;background:var(--mod2);color:var(--bil);box-shadow:inset 0 0 0 2px rgba(246,242,232,.3)}#mapf button[aria-pressed=true]{background:var(--zl);color:var(--ink);box-shadow:none}#mapf button:focus-visible{outline:3px solid var(--bil);outline-offset:2px}.dotyk #mapf{margin:0 calc(144px + env(safe-area-inset-right)) 5px;gap:5px}.dotyk #mapf button{padding:7px 8px;font-size:12px}.dotyk #mapf span{display:none}
 .hlaska #district{opacity:0}
-/* telefon: cedule skládá pod sebe ROZV v hra.js?v=de56712e, tady jsou jen velikosti */
+/* telefon: cedule skládá pod sebe ROZV v hra.js?v=062ae561, tady jsou jen velikosti */
 .dotyk #hint{white-space:normal;max-width:44vw;line-height:1.2;text-align:center}.dotyk #heat{white-space:nowrap}.dotyk #cash{white-space:nowrap}.dotyk:not(.foot) #rec{max-width:56vw}@media (max-width:740px){.dotyk #rank{display:none}}.dotyk .bub{max-width:210px;padding:6px 10px;font-size:13px}.dotyk .bub b{font-size:11px}
 #cutx{z-index:1}.dotyk #cutx{right:calc(24px + env(safe-area-inset-right));min-height:42px}body.cut.dotyk #rec{bottom:calc(11vh + 10px)!important;max-width:62vw}body.cut.popis.dotyk #rec{bottom:auto!important;top:calc(11vh + 8px)}@media (max-height:520px){#cutt{top:31%}}
 
@@ -235,7 +235,7 @@ body.slaba #film i{display:none}body.slaba *{text-shadow:none}
     <dt><kbd>2 prsty</kbd></dt><dd>rozhlížení na touchpadu, u myši stačí pohyb</dd><dt><kbd>E</kbd></dt><dd>nastoupit, vystoupit, promluvit, vejít do obchodu</dd>
     <dt>Tramvaj</dt><dd>u předního konce stojícího vozu <kbd>E</kbd>, pak <kbd>W</kbd><kbd>S</kbd>, zvonek <kbd>H</kbd>. Pohled zevnitř, zvenku a z výšky <kbd>C</kbd>, i pro cestující</dd><dt>Povoz, drožka</dt><dd>u kozlíku <kbd>E</kbd>, <b>Shift</b> trysk</dd><dt><kbd>Mezerník</kbd></dt><dd>ruční brzda, pěšky skok</dd><dt><kbd>M</kbd></dt><dd>mapa, kliknutím zadáte cíl</dd><dt><kbd>B</kbd><kbd>Shift+B</kbd></dt><dd>další stanice rádia, další deska</dd><dt><kbd>N</kbd></dt><dd>vypnout a zapnout rádio</dd>
     <dt><kbd>V</kbd></dt><dd>vyfotit památku</dd><dt><kbd>X</kbd></dt><dd>taxi ve službě, nebo volná jízda</dd><dt><kbd>H</kbd><kbd>C</kbd></dt><dd>klakson, kamera</dd><dt><kbd>Shift</kbd></dt><dd>v autě pohled dozadu</dd><dt><kbd>T</kbd></dt><dd>vrátit auto na ulici</dd><dt><kbd>G</kbd></dt><dd>cesta k nejbližší pumpě. Benzin v autě ubývá.</dd><dt>Cizí auta</dt><dd>u zaparkovaného i stojícího auta <kbd>E</kbd>. Čím víc hvězd, tím těžší zámek.</dd><dt>Vltava</dt><dd>u břehu <kbd>E</kbd>, plave se <kbd>W</kbd>, na břeh zase <kbd>E</kbd></dd><dt><kbd>L</kbd></dt><dd>omezovač rychlosti</dd><dt><kbd>U</kbd><kbd>O</kbd></dt><dd>denní doba, počasí</dd><dt><kbd>Esc</kbd></dt><dd>přestávka</dd></dl></section>
-  <p id="credit">Půdorysy a ulice © přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), patra z RÚIAN, výškopis DMR 5G © ČÚZK. Desky z let 1919 až 1922 ze sbírky National Jukebox knihovny Library of Congress jsou volné po celém světě, písně napsal Karel Hašler. Dalších dvacet starých desek a válečků z let 1900 až 1922 pochází z Free Music Archive, kde jsou vedené jako volné dílo. Zvuky jsou skutečné nahrávky: kopyta Alan McKinney a hlasy lidí na Starém Městě vonfleisch (CC BY 3.0), ostatní volné dílo, <a href="LICENCE.txt" target="_blank" rel="noopener">celý seznam</a>. Šoféra namluvil autor hry, ostatní postavy počítač (Supertonic 3, OpenRAIL-M). Písma League Gothic a Libre Franklin (OFL), kreslí three.js (MIT). Postavy, firmy a auta jsou vymyšlené.</p>
+  <p id="credit">Půdorysy a ulice © přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), patra z RÚIAN, výškopis DMR 5G © ČÚZK. Desky z let 1919 až 1922 ze sbírky National Jukebox knihovny Library of Congress jsou volné po celém světě, písně napsal Karel Hašler. Dalších dvacet starých desek a válečků z let 1900 až 1922 pochází z Free Music Archive, kde jsou vedené jako volné dílo. Zvuky jsou skutečné nahrávky: kopyta Alan McKinney a hlasy lidí na Starém Městě vonfleisch (CC BY 3.0), ostatní volné dílo, <a href="LICENCE.txt" target="_blank" rel="noopener">celý seznam</a>. postavy mluví počítačovým hlasem (MOSS-TTS). Písma League Gothic a Libre Franklin (OFL), kreslí three.js (MIT). Postavy, firmy a auta jsou vymyšlené.</p>
 </div></div>
 <div id="dot" aria-hidden="true"><div id="dj"><i></i></div><button id="dgas" class="kul">Plyn</button><button id="dbrz" class="kul">Brzda</button><button id="dact" class="kul"></button><button id="dskok" class="kul">Skok</button><div id="dhor"><button id="dmapa">Mapa</button><button id="dpauza">Pauza</button><button id="dfoto">Foto</button><button id="dradio">Rádio</button><button id="dklak">Klakson</button><button id="dkam">Kamera</button><button id="dreset">Vyprostit</button></div></div>
 <div id="otoc"><div class="smalt cer">Otočte telefon</div><p>Na výšku se do Karlovy ulice nevejdete.</p></div>
@@ -244,6 +244,6 @@ body.slaba #film i{display:none}body.slaba *{text-shadow:none}
 
 <script>window.DESKY = [["c4", "U svatého Matěje, 1920"], ["c6", "Před vejtonskou hospodou, 1922"], ["c7", "Muziky, muziky, musíte krásně hrát, 1922"], ["d4", "Pětatřicátníci, 1919"], ["n1", "Královský tulák, foxtrot Anselma Goetzla z Karlína, 1919"], ["n2", "Sametová dáma, foxtrot, 1919"], ["n3", "Dva malé dřeváčky, foxtrot, 1922"], ["n4", "Smiles, foxtrot, 1918"], ["n5", "April Showers, foxtrot, 1921"], ["n6", "Lucemburský valčík, hvízdá Guido Gialdini"], ["n7", "Maurice Tango, banjo Fred van Eps"], ["n8", "Castle House Rag, Europe’s Society Orchestra, 1914"], ["n9", "Maple Leaf Rag, kapela námořní pěchoty, 1906"], ["n10", "Whistling Rufus, Peerless Orchestra"], ["n11", "Hvízdálek a jeho pes, kapela Arthura Pryora"], ["n12", "Pochod Všechno je vzhůru nohama, kapela Arthura Pryora"], ["n13", "Brahms: Uherský tanec, 1910"], ["n14", "Fleurette, orchestr Victora Herberta, 1910"], ["n15", "Přídavek, orchestr Victora Herberta, 1910"], ["n16", "Valčík První polibek, okarína Mosè Tapiero"], ["n17", "Bizet: Farandola z Arlésanky, 1910"], ["n18", "Mendelssohn: Jarní píseň, 1909"], ["n19", "Vypravěčův valčík, mandolína Samuel Siegel"], ["n20", "Puccini: Musettin valčík, hvízdá Guido Gialdini"]];</script>
 <script defer src="knihovny.js?v=1c802b48" onload="__js(184000)" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
-<script type="module" src="hra.js?v=de56712e" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
+<script type="module" src="hra.js?v=062ae561" onerror="__fail('Hru se nepodařilo stáhnout. Zkontrolujte připojení a obnovte stránku.')"></script>
 </body>
 </html>
