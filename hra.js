@@ -1879,7 +1879,7 @@ const AUTA = {
     }; m.customProgramCacheKey = () => 'auto' + (kolo ? 1 : 0); return m;
   },
   sklo(m, jede, sdil, hl) { // barva vrcholu nese rozměry kabiny (spodek okna, střecha, čelní sklo a šířka) nebo střed světlometu
-    const f = m.onBeforeCompile, U = this.U, R = m.userData.R = sdil || { uRi: { value: new THREE.Color(0, 0, 0) }, uJe: { value: jede ? 1 : 0 }, uPa: { value: 0 }, uHr: { value: 0 }, uHa: { value: new THREE.Color(.05, .04, .03) } }; m.transparent = true;
+    const f = m.onBeforeCompile, U = this.U, R = m.userData.R = sdil || { uRi: { value: new THREE.Color(0, 0, 0) }, uJe: { value: jede ? 1 : 0 }, uPa: { value: 0 }, uHr: { value: 0 }, uZa: { value: new THREE.Color(0, 0, 0) }, uHa: { value: new THREE.Color(.05, .04, .03) } }; m.transparent = true;
     m.onBeforeCompile = sh => {
       f(sh); Object.assign(sh.uniforms, U, R); sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>\nvarying vec3 vAL, vAC, vAD, vRi; uniform vec3 uRi; attribute vec3 color;${hl ? '\nvarying vec4 vHz, vHw;' : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>
         { mat4 q = modelMatrix;
@@ -1892,7 +1892,7 @@ const AUTA = {
         #endif
         }`);
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-        ${hl ? 'varying vec4 vHz, vHw;' : ''} varying vec3 vAL, vAC, vAD, vRi; uniform vec3 uVen, uHa; uniform float uTma, uJe, uPa, uHr, uMa; uniform sampler2D tMa; vec3 gIn = vec3(0.);
+        ${hl ? 'varying vec4 vHz, vHw;' : ''} varying vec3 vAL, vAC, vAD, vRi; uniform vec3 uVen, uHa, uZa; uniform float uTma, uJe, uPa, uHr, uMa; uniform sampler2D tMa; vec3 gIn = vec3(0.);
         float el(vec3 o, vec3 d, vec3 c, vec3 r, out vec3 n) { vec3 p = (o - c) / r, q = d / r; float a = dot(q, q), b = dot(p, q), k = b * b - a * (dot(p, p) - 1.); if (k < 0.) return 1e3; float t = (-b - sqrt(k)) / a; n = normalize((p + q * t) / r); return t > 0. ? t : 1e3; }
         float kap(vec3 o, vec3 d, vec3 a, vec3 b, float r, out vec3 n) { vec3 ba = b - a, oa = o - a; float bb = dot(ba, ba), bd = dot(ba, d), bo = dot(ba, oa), od = dot(oa, d), A = bb - bd * bd, B = bb * od - bo * bd, C = bb * dot(oa, oa) - bo * bo - r * r * bb, h = B * B - A * C; if (h < 0.) return 1e3; float t = (-B - sqrt(h)) / A, y = bo + t * bd; if (y > 0. && y < bb) { n = (oa + t * d - ba * y / bb) / r; return t > 0. ? t : 1e3; } vec3 c = y <= 0. ? oa : o - b; B = dot(d, c); h = B * B - dot(c, c) + r * r; if (h < 0.) return 1e3; t = -B - sqrt(h); n = (c + t * d) / r; return t > 0. ? t : 1e3; }
         vec3 plet(vec3 p, vec3 n, float dl, float lod, vec3 vlas) { // stejná tvář jako pěšky: atlas obtočený kolem hlavy, oči zvlášť, vlasy podle vlasové linie
@@ -1924,13 +1924,14 @@ const AUTA = {
           else if (vAD.r > .99 && vAD.g > .99 && vAD.b < 1.01) diffuseColor.a = .16;
           else { float hb = vAD.r, H = vAD.g, W = floor(vAD.b * .1 + .5) * .005, zt = vAD.b - W * 2000., T = 9.; vec3 C = vec3(0.), N = -d, o = vAL; W = clamp(W, .5, .8);
             float zh = zt - .42; // kam sahá hlava řidiče
+            bool zad = d.z > 0. && o.z < zh - .6 && abs(o.x) < W - .04; vec3 ri = zad ? max(vRi, uZa) : vRi; if (zad) d = normalize(vec3(d.x, d.y * .12, d.z)); // zadním okénkem se kouká skoro vodorovně, jinak by řidiče při jízdě pořád zakrývala střecha a sedadla
             { float t = (abs(d.x) > .001) ? (sign(d.x) * (W - .03) - o.x) / d.x : 9.; if (t > .001 && t < T) { vec3 p = o + d * t; T = t; N = vec3(-sign(d.x), 0., 0.); bool ok = p.y > hb + .05 && p.y < H - .15 && p.z < zt + .1; C = ok ? vec3(-1.) : vec3(.16, .11, .075); } }
             { float t = d.y > .001 ? (H - .06 - o.y) / d.y : (.62 - o.y) / min(d.y, -.001); if (t > .001 && t < T) { T = t; N = vec3(0., -sign(d.y), 0.); C = d.y > 0. ? vec3(.3, .26, .2) : vec3(.05, .042, .036); } }
             { float t = d.z > .001 ? (zt + .16 - o.z) / d.z : 9.; if (t > .001 && t < T) { vec3 p = o + d * t; T = t; N = vec3(0., 0., -1.); C = p.y > hb + .04 ? vec3(-1.) : vec3(.2, .115, .06); } }
-            for (int i = 0; i < 2; i++) { float z = zh - (i == 0 ? .19 : 1.12), t = (z - o.z) / (abs(d.z) > .001 ? d.z : .001); if (t > .001 && t < T) { vec3 p = o + d * t; float yt = hb + (i == 0 ? .1 : .2) - .05 * pow(abs(p.x) / W, 6.); if (p.y < yt && abs(p.x) < W - .06) { T = t; N = vec3(0., 0., -sign(d.z)); float r = abs(fract(p.x * 7.) - .5); C = vec3(.33, .15, .075) * (.62 + .5 * smoothstep(.0, .16, r)) * (.8 + .4 * smoothstep(yt - .1, yt - .02, p.y)); } else if (i == 1 && d.z < 0.) { T = t; N = vec3(0., 0., 1.); C = p.y > H - .42 && p.y < H - .17 && abs(p.x) < .36 ? vec3(-1.) : vec3(.2, .165, .125); } } }
-            if (vRi.r > .001) { float j = floor(fract(vRi.r * 61.7 + vRi.b * 37.3) * 4.); vec3 c = vec3(-.3, H - .36, zh); osoba(o, d, c, vRi, abs(uHr) > .5 ? uHa : vRi * .55 + .02, uHr > .5 ? vec3(.2, .03, .025) : j < 2. ? vec3(.5, .46, .38) : vec3(.07, .09, .14), uHr > .5 ? 0. : j < 1. ? 1. : j < 2. ? 2. : j < 3. ? 6. : 7., uHr > 1.5 ? 1. : 0., vec3(-.3, hb + .03, zt + .02) - c, T, C, N); } if (uPa > .5) { osoba(o, d, vec3(.28, H - .38, zh - .9), vec3(.09, .1, .13), vec3(.05), vec3(.5, .46, .38), 3., 0., vec3(0.), T, C, N); }
+            for (int i = 0; i < 2; i++) { float z = zh - (i == 0 ? .19 : 1.12), t = (z - o.z) / (abs(d.z) > .001 ? d.z : .001); if (t > .001 && t < T) { vec3 p = o + d * t; float yt = hb + (i == 0 ? .1 : zad ? .0 : .2) - .05 * pow(abs(p.x) / W, 6.); if (p.y < yt && abs(p.x) < W - .06) { T = t; N = vec3(0., 0., -sign(d.z)); float r = abs(fract(p.x * 7.) - .5); C = vec3(.33, .15, .075) * (.62 + .5 * smoothstep(.0, .16, r)) * (.8 + .4 * smoothstep(yt - .1, yt - .02, p.y)); } else if (i == 1 && d.z < 0.) { T = t; N = vec3(0., 0., 1.); C = p.y > H - .42 && p.y < H - .17 && abs(p.x) < .36 ? vec3(-1.) : vec3(.2, .165, .125); } } }
+            if (ri.r > .001) { float j = floor(fract(ri.r * 61.7 + ri.b * 37.3) * 4.); vec3 c = vec3(-.3, H - .36, zh); osoba(o, d, c, ri, abs(uHr) > .5 ? uHa : ri * .55 + .02, uHr > .5 ? vec3(.2, .03, .025) : j < 2. ? vec3(.5, .46, .38) : vec3(.07, .09, .14), uHr > .5 ? 0. : j < 1. ? 1. : j < 2. ? 2. : j < 3. ? 6. : 7., uHr > 1.5 ? 1. : 0., vec3(-.3, hb + .03, zt + .02) - c, T, C, N); } if (uPa > .5) { osoba(o, d, vec3(.28, H - .38, zh - .9), vec3(.09, .1, .13), vec3(.05), vec3(.5, .46, .38), 3., 0., vec3(0.), T, C, N); }
             { vec3 c = vec3(-.3, hb + .03, zt + .02), n = normalize(vec3(0., .42, -.9)); float t = dot(c - o, n) / dot(d, n); if (t > .001 && t < T) { float r = length(o + d * t - c); if (abs(r - .185) < .012 || r < .035) { T = t; N = n; C = vec3(.045, .03, .025); } } }
-            ${hl ? '{ vec4 p = vec4(o + d * T, 1.); gl_FragDepth = clamp(.5 + .5 * dot(vHz, p) / dot(vHw, p), 0., 1.); }' : ''}
+            ${hl ? '{ vec4 p = vec4(zad ? o : o + d * T, 1.); gl_FragDepth = clamp(.5 + .5 * dot(vHz, p) / dot(vHw, p), 0., 1.); }' : ''}
             float sv = .34 + .5 * max(N.y, 0.) + .28 * abs(N.x) + .2 * max(N.z, 0.); gIn = C.r < 0. ? uVen * mix(vec3(.2, .17, .13), vec3(.52, .52, .5), smoothstep(-.12, .3, d.y + .06 * sin(d.z * 9.))) : C * uVen * sv * 1.5 + C * uTma * uJe * .05; } }`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor = mix(.04, .6, clamp(sn, 0., 1.));').replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += gIn * (1. - clamp(sn, 0., 1.));');
     }; m.customProgramCacheKey = () => hl ? 'autookna' : 'autosklo'; return m;
@@ -1959,7 +1960,7 @@ const AUTA = {
   },
   napoj() { const e = this.rt && this.rt.texture, H = this.H, i = scene.environmentIntensity; for (const [m, k] of this.L) { if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; m.envMapIntensity = k * i; } if (H) for (const [m, k] of [[H.pm, 1.2], [H.c, 1.25], [H.g, 1.6], ...(H.w ? [[H.w, 1.6]] : [])]) { if (!m.envMap !== !e) m.needsUpdate = true; m.envMap = e; m.envMapIntensity = k * i; } },
   obraz() { // každý snímek: kdo sedí v hráčově voze a kam míří ulice v odrazu
-    const H = this.H; if (!H) return; const R = H.g.userData.R; R.uJe.value = hero.on ? 0 : 1; R.uRi.value.copy(hero.on || LIDE.on && !carMesh.P.open ? _ca.setRGB(0, 0, 0) : muted(hero.coat)); R.uHr.value = hero.hat === 'cap' ? 2 : 1; R.uHa.value.copy(muted(hero.hatCol)); R.uPa.value = TAXI.ride || STORY.cur && STORY.pas ? 1 : 0; for (const m of [H.pm, H.c, H.g, H.w]) if (m) m.envMapRotation.y = view.yaw || 0;
+    const H = this.H; if (!H) return; const R = H.g.userData.R; R.uJe.value = hero.on ? 0 : 1; R.uRi.value.copy(hero.on || LIDE.on && !carMesh.P.open ? _ca.setRGB(0, 0, 0) : muted(hero.coat)); if (hero.on) R.uZa.value.setRGB(0, 0, 0); else R.uZa.value.copy(muted(hero.coat)); R.uHr.value = hero.hat === 'cap' ? 2 : 1; R.uHa.value.copy(muted(hero.hatCol)); R.uPa.value = TAXI.ride || STORY.cur && STORY.pas ? 1 : 0; for (const m of [H.pm, H.c, H.g, H.w]) if (m) m.envMapRotation.y = view.yaw || 0;
   },
   /* světlo reflektorů ve vzduchu: jemné kužely, za deště a v mlze silnější */
   kuzely(sc, N) {
@@ -2799,6 +2800,7 @@ vec3 misto() { vec3 p = position * 2.0479375; if (aB.w > 49.5) { vec4 v = texelF
   },
   zapni() { if (this.on) return; if (this.M) { this.priprav(scene); this.on = true; drawPeople(); return; } this.nacti().then(async () => { if (!this.M) return; this.priprav(scene); try { await renderer.compileAsync(this.G, camera, scene); } catch (e) { /* přeloží se při prvním snímku */ } this.on = true; }); }, // když se stahují déle, vymění se až za hry
   start() { for (const q of this.vse || []) q.n = 0; this.n = 0; this.vol = 0; },
+  ridic() { if (this.on && !hero.on && carMesh && (carMesh.P.open || !CAMS[camMode].hood)) this.zaVolantem(); }, // volá se po posunu vozu i na konci drawPeople, které postavy počítá od nuly a řidiče by jinak smazalo
   zaVolantem() { // za volantem sedí tentýž šofér, jaký chodí pěšky (v zavřeném voze je vidět okny, viz AUTA.okna); přidá se až po posunu vozu, aby v jízdě nezaostával
     if (this.vol) return; this.vol = 1; const h = this.ri ||= Object.assign(Object.create(hero), { on: false, pose: 'sit', act: 'volant', actW: true, mv: 0, gun: false, plave: null, vzd: false, hide: false, talk: 0, noHat: false }), P = carMesh.P; _te.set(-view.pitch, 0, -view.roll, 'YXZ'); if (P.open) _pv.set(-.28, -.03, -.47); else _pv.set(-.3, P.H - 1.57, P.zt - .47); _pv.applyEuler(_te).applyEuler(_te.set(0, view.yaw, 0, 'YXZ')); Object.assign(h, { x: view.x + _pv.x, y: view.y + _pv.y, z: view.z + _pv.z, yaw: view.yaw, fall: view.pitch, nak: -view.roll }); drawPerson(h); for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } this.posli();
   },
@@ -2934,7 +2936,7 @@ function drawPerson(p) {
 }
 function drawPeople() {
   for (const k in people.parts) _cnt[k] = 0; LIDE.start(); const F = meP(); for (const p of people.list) if (here(p) && (p.room || Math.hypot(p.x - F.x, p.z - F.z) < 130)) drawPerson(p); lifeDraw(); sideDraw(); roomDraw(); REKA.kresli(); if (hero.on && (BOAT.on || !hero.hide)) drawPerson(hero);
-  for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } LIDE.posli();
+  for (const k in people.parts) { const P = people.parts[k]; P.count = _cnt[k]; P.instanceMatrix.needsUpdate = true; if (P.instanceColor) P.instanceColor.needsUpdate = true; } LIDE.posli(); LIDE.ridic();
 }
 function updateBubbles(dt) {
   const used = []; for (const b of people.bubbles.slice()) {
@@ -6938,7 +6940,7 @@ function usadVuz(M, P, v, a, b, k, st) { // karoserie, kola a stín vozu podle j
 }
 function interpolate(k) {
   const a = car.prev, b = car.cur; view.x = lerp(a.x, b.x, k); view.y = lerp(a.y, b.y, k); view.z = lerp(a.z, b.z, k); view.yaw = a.yaw + wrapAngle(b.yaw - a.yaw) * k; view.pitch = lerp(a.pitch, b.pitch, k); view.roll = lerp(a.roll, b.roll, k); const st = lerp(a.steer, b.steer, k);
-  AUTA.obraz(); { const v = !hero.on, C = CAMS[camMode]; if (carMesh.rid) carMesh.rid.visible = v && carMesh.P.open && !LIDE.on; if (v && LIDE.on && (carMesh.P.open || !C.hood)) LIDE.zaVolantem(); } usadVuz(carMesh, car.P, view, a, b, k, st);
+  AUTA.obraz(); { const v = !hero.on; if (carMesh.rid) carMesh.rid.visible = v && carMesh.P.open && !LIDE.on; LIDE.ridic(); } usadVuz(carMesh, car.P, view, a, b, k, st);
 }
 function tick(dt) { // jeden snímek hry
   readInput(); OSTR.tick(); drunkTick(dt); turnAssist(dt); acc = Math.min(acc + dt, .1); if (!inside) while (acc >= STEP) { car.prev = car.cur; if (!hero.on || Math.hypot(car.vx, car.vz) > .05) { const c = car.col; if (c) c.off = true; PODM = !!car.pod; car.step(STEP); PODM = false; if (c) c.off = false; trafHit(); } car.cur = car.pose(); acc -= STEP; }
