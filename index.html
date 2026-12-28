@@ -39,7 +39,7 @@
 /* Stahování: malé soubory naráz, s ukazatelem a s opakováním, když vypadne spojení. */
 (function () {
   window.__LIDE = ['data/lide.bin?v=f3584d9e', 'data/tvare.webp?v=f9eadcfe']; window.__SATNIK = 'data/satnik.bin?v=949b4eb0'; window.__KUN = 'data/kun.bin?v=7df3b4be';
-  var S = window.__SOUBORY = { mapa: ['data/mapa.bin?v=e8caa9d4', 1352890], trasy: ['data/trasy.bin?v=76a3c1b7', 496644], hlasy: ['data/hlasy.txt?v=fb06ae28', 9680] };
+  var S = window.__SOUBORY = { mapa: ['data/mapa.bin?v=e8caa9d4', 1352890], trasy: ['data/trasy.bin?v=76a3c1b7', 496644], hlasy: ['data/hlasy.txt?v=4b656394', 9955] };
   var got = {}, js = 0, celkem = 1352890 + 496644 + 650000, ukaz = 0;
   window.__postup = function (f) { if (f <= ukaz) return; ukaz = f; var b = document.querySelectorAll('.pruh i'); for (var i = 0; i < b.length; i++) b[i].style.transform = 'scaleX(' + Math.min(1, f).toFixed(3) + ')'; };
   function secti() { var n = js; for (var k in got) n += got[k]; window.__postup(.5 * Math.min(1, n / celkem)); }
