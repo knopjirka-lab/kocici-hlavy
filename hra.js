@@ -2228,16 +2228,16 @@ const vox = {
   key(p, t) { const s = p.sex === 'f' ? 'f' : 'm'; for (const k of [p.vk, s]) if (k && this.ma(k + '|' + t)) return k + '|' + t; return null; },
   predem(t, p) { if (!audio.ctx || !this.clips) return Promise.resolve(); const k = p ? this.key(p, t) : null; return k ? this.get(k).catch(() => {}) : Promise.resolve(); },
   async get(k) { let b = this.buf.get(k); if (!b) { const r = await fetch(window.__soubor('hlasy/' + this.otisk(k) + '.ogg')); if (!r.ok) throw new Error('hlas ' + r.status); b = await audio.ctx.decodeAudioData(await r.arrayBuffer()); if (this.buf.size > 60) this.buf.delete(this.buf.keys().next().value); this.buf.set(k, b); } return b; },
-  OZV: { ulice: [.42, .13, 7], pokoj: [.32, .16, 9], hospoda: [.5, .2, 8], kostel: [3.4, .5, 3.4], sal: [1.5, .34, 4.5], hala: [2.2, .4, 3.8], sklep: [.9, .3, 5] }, okey: '',
-  ozvena(n, d) { // dozvuk ze šumu s pár časnými odrazy; čím dál člověk stojí, tím víc ho je
-    const A = audio.ctx, k = inside ? inside.L.ozv || (inside.def.pub ? 'hospoda' : 'pokoj') : 'ulice', [T, w, q] = this.OZV[k]; if (!this.cv) { this.cv = A.createConvolver(); this.cg = A.createGain(); this.cv.connect(this.cg); this.cg.connect(audio.voice); }
-    if (this.okey !== k) { this.okey = k; const N = Math.floor(A.sampleRate * T), b = A.createBuffer(2, N, A.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let lp = 0; for (let i = 0; i < N; i++) { const t = i / A.sampleRate, f = Math.min(1, t / .012); lp += (Math.random() * 2 - 1 - lp) * (.55 - .4 * t / T); x[i] = lp * f * Math.exp(-q * t / T * 1.4) * (k === 'ulice' ? .5 : .8); } for (const [ms, g] of k === 'ulice' ? [[23, .5], [41, .42], [67, .3], [98, .18]] : [[7, .5], [13, .42], [21, .36], [34, .25]]) { const i = Math.floor((ms + c * 3.1) * A.sampleRate / 1000); if (i < N) x[i] += g; } } this.cv.buffer = b; }
+  OZV: { pokoj: [.32, .16, 9], hospoda: [.5, .2, 8], kostel: [3.4, .5, 3.4], sal: [1.5, .34, 4.5], hala: [2.2, .4, 3.8], sklep: [.9, .3, 5] }, okey: '',
+  ozvena(n, d) { // jen uvnitř budov: dozvuk ze šumu s pár časnými odrazy; čím dál člověk stojí, tím víc ho je
+    const A = audio.ctx, k = inside.L.ozv || (inside.def.pub ? 'hospoda' : 'pokoj'), [T, w, q] = this.OZV[k]; if (!this.cv) { this.cv = A.createConvolver(); this.cg = A.createGain(); this.cv.connect(this.cg); this.cg.connect(audio.voice); }
+    if (this.okey !== k) { this.okey = k; const N = Math.floor(A.sampleRate * T), b = A.createBuffer(2, N, A.sampleRate); for (let c = 0; c < 2; c++) { const x = b.getChannelData(c); let lp = 0; for (let i = 0; i < N; i++) { const t = i / A.sampleRate, f = Math.min(1, t / .012); lp += (Math.random() * 2 - 1 - lp) * (.55 - .4 * t / T); x[i] = lp * f * Math.exp(-q * t / T * 1.4) * .8; } for (const [ms, g] of [[7, .5], [13, .42], [21, .36], [34, .25]]) { const i = Math.floor((ms + c * 3.1) * A.sampleRate / 1000); if (i < N) x[i] += g; } } this.cv.buffer = b; }
     this.cg.gain.value = w * clamp(.55 + d / 9, .55, 1.7); n.connect(this.cv);
   },
   hush(sec = .16) { const v = this.now; this.now = null; if (v) { try { const t = audio.ctx.currentTime; v.g.gain.setTargetAtTime(0, t, sec / 3); v.s.stop(t + sec); } catch (e) { /* už dohrálo */ } } },
   async say(p, text, id) {
     if (!audio.ctx || !this.clips) return; const k = this.key(p, text); if (!k) return; const F = meP(), at = () => { const dx = p.x - F.x, dz = p.z - F.z, d = p.far ? 0 : Math.hypot(dx, dz); return [d, Math.atan2(dx, dz) - (hero.on ? footYaw : camYaw)]; };
-    try { const b = await this.get(k); if (id !== rec.id) return; const A = audio.ctx, s = A.createBufferSource(), g = A.createGain(), pn = A.createStereoPanner(), [d, a] = at(); s.buffer = b; p.vr ??= p.vk || p.char ? 1 : .965 + Math.random() * .07; s.playbackRate.value = p.vr; pn.pan.value = p.far ? 0 : clamp(-Math.sin(a) * Math.min(1, d / 5) * .7, -.7, .7); g.gain.value = clamp(1.1 / (1 + (d / 8) ** 1.7), 0, 1); s.connect(g); g.connect(pn); pn.connect(audio.voice); if (!p.far && !ZVUK_LEHCE) this.ozvena(pn, d); s.start(); const L = b.duration / p.vr; this.now = { s, g, id }; this.log && this.log.push([A.currentTime, L, id]); rec.until = gameT + L + .12; p.talk = L; const q = people.bubbles.find(q => q.p === p); if (q) q.t = L + .4; if (rec.sub) rec.sub = L + .5; s.onended = () => { if (this.now && this.now.id === id) this.now = null; if (rec.id === id) rec.until = Math.min(rec.until, gameT + .1); }; } catch (e) { /* bez hlasu se hra obejde */ }
+    try { const b = await this.get(k); if (id !== rec.id) return; const A = audio.ctx, s = A.createBufferSource(), g = A.createGain(), pn = A.createStereoPanner(), [d, a] = at(); s.buffer = b; p.vr ??= p.vk || p.char ? 1 : .965 + Math.random() * .07; s.playbackRate.value = p.vr; pn.pan.value = p.far ? 0 : clamp(-Math.sin(a) * Math.min(1, d / 5) * .7, -.7, .7); g.gain.value = clamp(1.1 / (1 + (d / 8) ** 1.7), 0, 1); s.connect(g); g.connect(pn); pn.connect(audio.voice); if (inside && (!p.far || p.vk === 'hrdina' || p.vk === 'vojta') && !ZVUK_LEHCE) this.ozvena(pn, d); s.start(); const L = b.duration / p.vr; this.now = { s, g, id }; this.log && this.log.push([A.currentTime, L, id]); rec.until = gameT + L + .12; p.talk = L; const q = people.bubbles.find(q => q.p === p); if (q) q.t = L + .4; if (rec.sub) rec.sub = L + .5; s.onended = () => { if (this.now && this.now.id === id) this.now = null; if (rec.id === id) rec.until = Math.min(rec.until, gameT + .1); }; } catch (e) { /* bez hlasu se hra obejde */ }
   }
 };
 const rec = { id: 0, prio: -1, until: 0, quiet: 0, q: [], sub: 0, busy() { return gameT < this.until; } };
@@ -2703,8 +2703,9 @@ function postoj(p) {
   const v = Math.atan2(w.nx, w.nz); Object.assign(p, { st: 'stand', x: a, z: b, home: [a, b], look: cte ? v + (Math.random() - .5) * .5 : v + Math.PI, stoj: 18 + Math.random() * 40, act: cte && !(env.wet && p.umb) ? 'noviny' : undefined, dog: cte ? null : p.dog, basket: false }); p.yaw = p.look;
 }
 let gameT = 0;
+const POKRIK = new Set(['trener', 'straz', 'pumpar', 'ridic', 'hrdina']); // pokřikují pořád dokola pár vět: než by tutéž řekli hned znovu, radši mlčí
 function say(p, text, prio = 0) {
-  if (!text || hero.plave && (p === HRD || p === HP) && !VODA.L.some(q => q[1] === text)) return; if (prio < 3 && slysel(text, prio === 2 ? 240 : 420)) { p.lastTalk = gameT - 14; return; } if (!canTalk(p, prio, text)) return; RECENO.set(text, gameT); let b = people.bubbles.find(x => x.p === p);
+  if (!text || hero.plave && (p === HRD || p === HP) && !VODA.L.some(q => q[1] === text)) return; if (slysel(text, prio >= 3 ? POKRIK.has(p.vk) ? 180 : 45 : prio === 2 ? 240 : 420)) { p.lastTalk = gameT - 14; return; } if (!canTalk(p, prio, text)) return; RECENO.set(text, gameT); let b = people.bubbles.find(x => x.p === p);
   if (!b) { if (people.bubbles.length >= 3) dropBubble(people.bubbles[0]); const el = document.createElement('div'); el.className = 'bub'; $('hud').appendChild(el); b = { p, el }; people.bubbles.push(b); }
   b.el.innerHTML = ''; if (p.char) { const n = document.createElement('b'); n.textContent = p.char.name; b.el.appendChild(n); } b.el.appendChild(document.createTextNode(text)); b.t = 1.8 + text.length * .055; p.lastTalk = gameT; p.talk = b.t; startTalk(p, text, prio);
 }
@@ -2713,7 +2714,7 @@ const here = p => p.room === (inside ? inside.id : undefined);
 function react(cat, r, chance = 1) { // nejbližší svědek okomentuje, co se stalo
   const f = meP(); let best = r, w = null; for (const p of people.list) { if (p.st === 'down' || !here(p)) continue; const d = Math.hypot(p.x - f.x, p.z - f.z); if (d < best && gameT - p.lastTalk > 3) { best = d; w = p; } } if (w && Math.random() < chance) { say(w, pickLine(cat, w.sex, w), 1); w.face = 2.5; }
 }
-const nextLine = p => p.char ? p.char.lines[p.line++ % p.char.lines.length] : pickLine('idle', p.sex, p);
+const nextLine = p => { if (!p.char) return pickLine('idle', p.sex, p); const L = p.char.lines; for (let i = 0; i < L.length; i++) if (!slysel(L[(p.line + i) % L.length])) { p.line += i; break; } return L[p.line++ % L.length]; }; // co je v paměti, přeskočí a řekne jinou
 function idleCat() { if (hero.plave) return 'plavec'; const r = Math.random(); if (env.season === 'winter' && r < .4) return 'snow'; if (env.wet && env.season !== 'winter' && r < .4) return 'rain'; if (env.time === 'night' && r < .35) return 'night'; return 'idle'; }
 function updatePeople(dt) {
   gameT += dt; people.cool -= dt; const L = people.list, F = meP(), sp = Math.hypot(car.vx, car.vz), dirx = sp > .1 ? car.vx / sp : 0, dirz = sp > .1 ? car.vz / sp : 0; let n = 0; for (const p of L) if (!p.char && !p.room && !p.scn) n++;
@@ -3533,7 +3534,7 @@ function kabatParts() {
    Trhy, dlaždiči, kolovrátkář, párkař, drožky, povozy s koňmi, holubi, děti.
    Výjevy se zalidní, až když je hráč nablízku, jinak nestojí žádný výkon.      */
 const LIVE = { sc: [], stalls: [], t: 0, talkT: 3, flocks: [], grind: null };
-const lifeLine = p => { if (p.cat === 'cop') return _pk(COP_L.idle); const b = LIVE.bag ??= {}, k = p.cat + p.sex, S = (LIFE[p.cat] || {})[p.sex]; if (!S) return pickLine('idle', p.sex, p); if (!b[k] || !b[k].length) b[k] = S.slice().sort(() => Math.random() - .5); return b[k].pop(); };
+const lifeLine = p => { if (p.cat === 'cop') return _pk(COP_L.idle); const b = LIVE.bag ??= {}, k = p.cat + p.sex, S = (LIFE[p.cat] || {})[p.sex]; if (!S) return pickLine('idle', p.sex, p); if (!b[k] || !b[k].length) b[k] = S.slice().sort(() => Math.random() - .5); while (b[k].length > 1 && slysel(b[k][b[k].length - 1])) b[k].pop(); return b[k].pop(); };
 const nearScene = (x, z, r) => LIVE.stalls.some(s => Math.hypot(s.x - x, s.z - z) < r + s.r);
 /* ---- předměty ---- */
 function lifeProps() {
@@ -6678,7 +6679,7 @@ const audio = {
     // zvuky města -> ztlumení při řeči -> společný kompresor; hlasy mají vlastní cestu s čitelnějšími středy a nádechem ulice
     const cp = A.createDynamicsCompressor(); cp.threshold.value = -15; cp.knee.value = 12; cp.ratio.value = 3.2; cp.attack.value = .005; cp.release.value = .2; const out = g(.95); cp.connect(out); out.connect(A.destination);
     this.master = g(0); this.duck = g(1); this.master.connect(this.duck); this.fog = A.createBiquadFilter(); this.fog.type = 'lowpass'; this.fog.frequency.value = 20000; this.duck.connect(this.fog); this.fog.connect(cp); this.loops = g(0); this.loops.connect(this.master); this.gv = 0;
-    const hp = A.createBiquadFilter(), eq = A.createBiquadFilter(), wet = g(.085), cv = A.createConvolver(); hp.type = 'highpass'; hp.frequency.value = 105; eq.type = 'peaking'; eq.frequency.value = 2700; eq.Q.value = .8; eq.gain.value = 2.5; this.voice = g(1); this.voice.connect(hp); hp.connect(eq); eq.connect(cp); const ir = A.createBuffer(2, A.sampleRate * .5, A.sampleRate); for (let c = 0; c < 2; c++) { const q = ir.getChannelData(c); for (let i = 0; i < q.length; i++) q[i] = (Math.random() * 2 - 1) * Math.exp(-i / A.sampleRate * 11) * (i < A.sampleRate * .012 ? 0 : 1); } if (!ZVUK_LEHCE) { cv.buffer = ir; eq.connect(cv); cv.connect(wet); wet.connect(cp); } this.levels(); // ozvěny jsou na výpočet nejdražší a telefonu se kvůli nim trhaly hlasy
+    const hp = A.createBiquadFilter(), eq = A.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 105; eq.type = 'peaking'; eq.frequency.value = 2700; eq.Q.value = .8; eq.gain.value = 2.5; this.voice = g(1); this.voice.connect(hp); hp.connect(eq); eq.connect(cp); this.levels();
     const len = A.sampleRate * 2, buf = A.createBuffer(1, len, A.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = buf;
     // motor: základní tón zážehů + spodní harmonické + šum sání
     this.lp = A.createBiquadFilter(); this.lp.type = 'lowpass'; this.lp.frequency.value = 400; this.lp.Q.value = 1.1; this.eng = g(0); this.lp.connect(this.eng); this.eng.connect(this.loops);
