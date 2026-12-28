@@ -2246,13 +2246,13 @@ const SMY = {
 };
 const vox = {
   // každá věta je vlastní soubor hlasy/<otisk>.ogg a stáhne se, až když ji někdo řekne; data/hlasy.txt je seznam otisků
-  clips: null, buf: new Map(), log: null,
+  clips: null, buf: new Map(), log: null, NAMLUVENO: 2, // zvýšit, když se přemluví věty, které už na webu jsou: jméno souboru zůstává a prohlížeč by hrál starou
   async init() { try { const t = new TextDecoder().decode(await window.__data('hlasy')), S = new Set(); for (let i = 0; i + 11 <= t.length; i += 11) S.add(t.slice(i, i + 11)); this.clips = S; } catch (e) { this.clips = null; } },
   otisk(s) { let a = 0xdeadbeef, b = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 2654435761); b = Math.imul(b ^ c, 1597334677); } a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909); b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909); return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36).padStart(11, '0'); },
   ma(k) { return !!this.clips && this.clips.has(this.otisk(k)); },
   key(p, t) { const s = p.sex === 'f' ? 'f' : 'm'; for (const k of [p.vk, s]) if (k && this.ma(k + '|' + t)) return k + '|' + t; return null; },
   predem(t, p) { if (!audio.ctx || !this.clips) return Promise.resolve(); const k = p ? this.key(p, t) : null; return k ? this.get(k).catch(() => {}) : Promise.resolve(); },
-  async get(k) { let b = this.buf.get(k); if (!b) { const r = await fetch(window.__soubor('hlasy/' + this.otisk(k) + '.ogg')); if (!r.ok) throw new Error('hlas ' + r.status); b = await audio.ctx.decodeAudioData(await r.arrayBuffer()); if (this.buf.size > 60) this.buf.delete(this.buf.keys().next().value); this.buf.set(k, b); } return b; },
+  async get(k) { let b = this.buf.get(k); if (!b) { const u = window.__soubor('hlasy/' + this.otisk(k) + '.ogg'), r = await fetch(u.startsWith('data:') ? u : u + '?n=' + this.NAMLUVENO); if (!r.ok) throw new Error('hlas ' + r.status); b = await audio.ctx.decodeAudioData(await r.arrayBuffer()); if (this.buf.size > 60) this.buf.delete(this.buf.keys().next().value); this.buf.set(k, b); } return b; },
   OZV: { pokoj: [.32, .16, 9], hospoda: [.5, .2, 8], kostel: [3.4, .5, 3.4], sal: [1.5, .34, 4.5], hala: [2.2, .4, 3.8], sklep: [.9, .3, 5] }, okey: '',
   ozvena(n, d) { // jen uvnitř budov: dozvuk ze šumu s pár časnými odrazy; čím dál člověk stojí, tím víc ho je
     const A = audio.ctx, k = inside.L.ozv || (inside.def.pub ? 'hospoda' : 'pokoj'), [T, w, q] = this.OZV[k]; if (!this.cv) { this.cv = A.createConvolver(); this.cg = A.createGain(); this.cv.connect(this.cg); this.cg.connect(audio.voice); }
