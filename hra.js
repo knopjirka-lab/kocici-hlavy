@@ -3156,7 +3156,7 @@ const PIN = {
   },
   napis() { // lišta pod mapou
     if (!showMap) return; const p = this.p, n = $('mapn'), d = $('mapd'); $('mapz').style.display = p ? '' : 'none'; if (!p) { const h = MV.nad; n.textContent = h ? h.n : 'Kam to bude?'; d.textContent = this.rada || (h ? 'Kliknutím sem zapíchnete špendlík.' : 'Klikněte do mapy a zapíchnete si cíl. Hra zatím stojí.'); return; }
-    n.textContent = p[2]; if (HRAC.ceka()) { d.textContent = `Špendlík počká. Šipky teď vedou ${RACE.on ? 'po závodní trati' : 'k cíli ' + NAV.goal.label}, potom sem.`; return; } const G = NAV.goal, ukol = G && !G.pin && G.kind !== 'fare' ? ' Úkol zatím počká: ' + G.label + '.' : '', [L, on] = HRAC.vidi(() => [NAV.len, NAV.on]), m = L >= 950 ? (L / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(L / 10) * 10 + ' m', t = Math.max(1, Math.round(L / (hero.on ? 230 : 480))); d.textContent = (this.rada ? this.rada + ' ' : '') + (on ? `${m} ${hero.on ? 'pěšky' : 'autem'}, asi ${t} min. Šipky vás tam dovedou.` : 'Hledám cestu.') + ukol;
+    n.textContent = p[2]; if (HRAC.ceka()) { d.textContent = `Špendlík počká. Šipky teď vedou ${RACE.on ? 'po závodní trati' : 'k cíli ' + NAV.goal.label}, potom sem.`; return; } const G = NAV.goal, ukol = G && !G.pin && G.kind !== 'fare' ? ' Úkol dál platí: ' + G.label + '.' : '', [L, on] = HRAC.vidi(() => [NAV.len, NAV.on]), m = L >= 950 ? (L / 1000).toFixed(1).replace('.', ',') + ' km' : Math.round(L / 10) * 10 + ' m', t = Math.max(1, Math.round(L / (hero.on ? 230 : 480))); d.textContent = (this.rada ? this.rada + ' ' : '') + (on ? `${m} ${hero.on ? 'pěšky' : 'autem'}, asi ${t} min. Šipky vás tam dovedou.` : 'Hledám cestu.') + ukol;
   }
 };
 function mapClick(e) {
