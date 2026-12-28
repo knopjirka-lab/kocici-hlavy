@@ -4721,25 +4721,30 @@ const DOT = {
   }
 };
 /* Nápisy na telefonu: displej je nízký, takže se cedule skládají podle skutečné velikosti pod sebe. Nahoře mapka, úkol, směr, policie a hláška,
-   dole nápověda a nad ní titulky. Když se hláška s titulky nevejde, počká, až se domluví (čas jí neběží). Bubliny jdou jen na volné místo. */
+   dole nápověda a titulky. Na malém displeji se dá číst jen jedna věc: mluví-li někdo, jsou vidět jen titulky a hláška počká (čas jí neběží),
+   při hlášce mlčí bubliny a bublina je nejvýš jedna. Podrobnosti úkolu a jméno ulice se ukážou, jen když se změní. */
 const ROZV = {
-  t: 0, schov: false, P: [],
-  tick(dt) { if (!DOT.on || (this.t -= dt) > 0) return; this.t = .1; this.slozit(); },
+  t: 0, cas: 0, schov: false, cte: false, P: [], nove: {},
+  cerstve(k, v, d) { const o = this.nove[k] ||= {}; if (o.v !== v) { o.v = v; o.t = this.cas; } return this.cas - o.t < d; }, // změnilo se to před chvilkou?
+  tick(dt) { if (!DOT.on || (this.t -= dt) > 0) return; this.cas += .1 - this.t; this.t = .1; this.slozit(); },
   dej(e, o) { for (const k in o) { const v = typeof o[k] === 'number' ? Math.round(o[k]) + 'px' : o[k]; if (e.style[k] !== v) e.style[k] = v; } },
   slozit() {
+    const mluvi = $('rec').classList.contains('on') && !!$('rec').offsetHeight, text = mluvi || $('toast').classList.contains('on'), b2 = $('tx2').textContent; this.cte = text;
+    $('taxi').classList.toggle('strucne', !this.cerstve('ukol', $('tx1').textContent, 6) && !/\d/.test(b2) || text); $('rank').style.display = DR.d > .4 ? '' : 'none';
     const W = innerWidth, H = innerHeight, q = id => { const r = $(id).getBoundingClientRect(); return { x: r.left, y: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, on = id => $(id).classList.contains('on'), P = this.P = [], mini = q('mini'), taxi = q('taxi'), hor = q('dhor'), l = Math.max(mini.r, 0) + 10, p = (hor.w ? hor.x : W) - 10; P.push(mini, taxi, hor);
     let y = Math.max(taxi.b, 0) + 8; const stred = (w, dole) => { const a = dole ? l : taxi.r + 8, x = clamp(W / 2, a + w / 2, Math.max(a + w / 2, p - w / 2)); return x; }; // střed cedule mezi levým a pravým blokem
-    if (on('dir')) { const w = $('dir').offsetWidth * .72, h = $('dir').offsetHeight * .72, vedle = w <= p - taxi.r - 8, t = vedle ? mini.y - 2 : y, x = stred(w, !vedle), ne = !vedle && on('heat'); this.dej($('dir'), { left: x, top: t, visibility: ne ? 'hidden' : '' }); if (!ne) P.push({ x: x - w / 2, r: x + w / 2, y: t, b: t + h }); if (!ne) y = Math.max(y, t + h + 6); } // na nejmenším displeji má honička přednost před šipkou
+    if (on('dir')) { const w = $('dir').offsetWidth * .72, h = $('dir').offsetHeight * .72, vedle = w <= p - taxi.r - 8, t = vedle ? mini.y - 2 : y, x = stred(w, !vedle), ne = on('heat'); this.dej($('dir'), { left: x, top: t, visibility: ne ? 'hidden' : '' }); if (!ne) P.push({ x: x - w / 2, r: x + w / 2, y: t, b: t + h }); if (!ne) y = Math.max(y, t + h + 6); } // honička má přednost před šipkou
     if (on('heat')) { const e = $('heat'), w = e.offsetWidth, h = e.offsetHeight, x = stred(w, true) - w / 2, ne = on('rec') && y + h > (hero.on ? H - 10 : q('speedo').y - 6) - $('rec').offsetHeight; this.dej(e, { left: x, right: 'auto', top: y, visibility: ne ? 'hidden' : '' }); if (!ne) { P.push({ x, r: x + w, y, b: y + h }); y += h + 6; } }
-    { const e = $('district'), h = e.offsetHeight, w = e.offsetWidth, kryje = mini.x + w > taxi.x - 4 && taxi.b > mini.b, t = kryje ? taxi.b + 6 : mini.b + 5; this.dej(e, { top: t }); if (!document.body.classList.contains('hlaska')) P.push({ x: mini.x, r: mini.x + w, y: t, b: t + h }); }
+    { const e = $('district'), h = e.offsetHeight, w = e.offsetWidth, kryje = mini.x + w > taxi.x - 4 && taxi.b > mini.b, t = kryje ? taxi.b + 6 : mini.b + 5, ano = this.cerstve('ulice', e.firstElementChild.textContent, 5) && !text; this.dej(e, { top: t, opacity: ano ? '' : '0' }); if (ano) P.push({ x: mini.x, r: mini.x + w, y: t, b: t + h }); }
     let d = 10; if (!hero.on) { const s = q('speedo'); if (s.h) { P.push(s); d = H - s.y + 6; } }
-    const ne = on('hint') && on('rec') && H - d - $('hint').offsetHeight - 6 - $('rec').offsetHeight < y; this.dej($('hint'), { visibility: ne ? 'hidden' : '' }); // při řeči nápověda ustoupí, když by se obojí nevešlo
+    const ne = mluvi; this.dej($('hint'), { visibility: ne ? 'hidden' : '' }); // tlačítko Akce zůstává, nápověda se vrátí po větě
     if (on('hint') && !ne) { const e = $('hint'), w = e.offsetWidth, h = e.offsetHeight; if (hero.on) d = 20; this.dej(e, { bottom: d }); P.push({ x: (W - w) / 2, r: (W + w) / 2, y: H - d - h, b: H - d }); d += h + 6; }
     let strop = H; if (on('rec') && $('rec').offsetHeight) { const e = $('rec'), w = e.offsetWidth, h = e.offsetHeight; this.dej(e, { bottom: d }); strop = H - d - h; P.push({ x: (W - w) / 2, r: (W + w) / 2, y: strop, b: H - d }); }
-    this.schov = false; if (on('toast')) { const e = $('toast'), w = e.offsetWidth, h = e.offsetHeight, x = stred(w, true); this.dej(e, { left: x, top: y }); this.schov = y + h + 4 > strop; if (!this.schov) P.push({ x: x - w / 2, r: x + w / 2, y, b: y + h }); } this.dej($('toast'), { visibility: this.schov ? 'hidden' : '' });
+    this.schov = false; if (on('toast')) { const e = $('toast'), w = e.offsetWidth, h = e.offsetHeight, x = stred(w, true); this.dej(e, { left: x, top: y }); this.schov = mluvi || y + h + 4 > strop; if (!this.schov) P.push({ x: x - w / 2, r: x + w / 2, y, b: y + h }); } this.dej($('toast'), { visibility: this.schov ? 'hidden' : '' });
     for (const id of ['dgas', 'dbrz', 'dact', 'dskok']) { const r = q(id); if (r.w) P.push(r); }
   },
   bublina(b, x, y, k, used) { // [x, y] volného místa co nejblíž nad hlavou, nebo null
+    if (this.cte || used.length) return null;
     const w = b.el.offsetWidth * k, h = b.el.offsetHeight * k + 8, L = [...this.P, ...used.map(u => u[3]).filter(Boolean)]; x = clamp(x, w / 2 + 8, innerWidth - w / 2 - 8);
     const kolize = (a, c) => L.find(o => a - w / 2 < o.r + 4 && a + w / 2 > o.x - 4 && c - h < o.b + 4 && c > o.y - 4); for (const dx of [0, -70, 70, -140, 140]) { const a = clamp(x + dx, w / 2 + 8, innerWidth - w / 2 - 8); let c = y; for (let i = 0; i < 5; i++) { const o = kolize(a, c); if (!o) { if (c - h > 4 && c < innerHeight - 40 && Math.abs(c - y) < 110) { b.misto = { x: a - w / 2, r: a + w / 2, y: c - h, b: c }; return [a, c]; } break; } c = c > (o.y + o.b) / 2 + h / 2 ? o.b + h + 5 : o.y - 5; } }
     return null;
@@ -5565,7 +5570,7 @@ const VCHODY = {
 
 /* ============================== PŘEHLED: JEDNA HLÁŠKA, JEDEN CÍL, PŘÍBĚH VŽDY PO RUCE ============================== */
 /* ---- hlášky jdou po jedné a nechají se přečíst ---- */
-const HL = { q: [], t: '', kr: false, T: 0, mez: 0, pozd: [] }, naCteni = t => clamp(1.2 + t.split(/\s+/).length * .36, 2.2, 8);
+const HL = { q: [], t: '', kr: false, T: 0, mez: 0, pozd: [] }, naCteni = t => clamp(1.2 + t.split(/\s+/).length * .36, 2.2, 8) * (DOT.on ? 1.3 : 1); // na telefonu se u toho i hraje
 function hlaska(t, d) {
   t = String(t || ''); if (!t || (HL.t === t && HL.T > 0) || HL.q.some(q => q.t === t)) return; const kr = d <= 2.4; if (kr) { if (HL.T > 0 && !HL.kr) return; hlasUkaz(t, Math.max(d, 1.2), true); return; }
   HL.q.push({ t, d: Math.max(d, naCteni(t)), k: performance.now() }); while (HL.q.length > 3) HL.q.shift();
