@@ -48,11 +48,12 @@ for t, Ty in M['typy'].items():
                     e = np.array([1, np.cos(a), np.cos(2 * a)]); r, y = max(.045 * k, cr @ e - (.004 + .012 * np.sin(a) ** 2) * k), cy @ e - .004 * k; q = min(a, 2 * np.pi - a); f = np.exp(-((q - .3) / .27) ** 2); dr = np.array([np.sin(a), 0, np.cos(a)]); o = np.array([0, 0, cz])
                     if zena: kul = 1 - .55 * np.exp(-((q - od) / .22) ** 2); pr = [(-.002, -.03), (0, -.004), (.004, 0), (.012, -.003), (.012 + .02 * kul, -.016), (.012 + .036 * kul, -.03 - .006 * kul), (.009 + .034 * kul, -.033 - .006 * kul)]
                     else: pr = [(-.002, -.034), (0, -.006), (.002, 0), (.006, .001), (.011, -.006), (.015 + .006 * f, -.021 - .006 * f), (.018 + .014 * f, -.033 - .02 * f), (.014 + .013 * f, -.034 - .02 * f)]
+                    if not zena: zd = sm(.7, 1.3, q); pr = [(u * (1 - .45 * zd), w) for u, w in pr]
                     row = []
                     for j, (u, w) in enumerate(pr):
                         V = o + dr * (r + u * k) + [0, y + w * k, 0]
                         if j > 2:
-                            if zena or q > .7: z = yp(V[0], V[2]); V[1] = max(V[1], float(z) + (.006 if j < len(pr) - 1 else .002) * k) if not np.isnan(z) and float(z) - V[1] < .05 * k else V[1]
+                            if zena: z = yp(V[0], V[2]); V[1] = max(V[1], float(z) + (.006 if j < len(pr) - 1 else .002) * k) if not np.isnan(z) and float(z) - V[1] < .05 * k else V[1]
                             z = zp(V[0], V[1])
                             if V[2] > 0 and not np.isnan(z) and 0 < float(z) + .005 * k - V[2] < .03 * k: V[2] = float(z) + (.005 if j < len(pr) - 1 else .002) * k
                         row.append(V)
