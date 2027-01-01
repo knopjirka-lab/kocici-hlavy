@@ -20,6 +20,7 @@ Zvuky: skutečné nahrávky, sestříhané a hlasitostně srovnané. Licence jso
     pes 413544 tec_studio, 100032 nfrae; holubi 152024 winsx87; rackové 462462 Soojay; vrána 404687 straget; kachna 418509 DrMaysta; sova 398734 Anthousai
     zvon 425172 Audeption; hrom 399656 bajko; déšť 723703 orb1t; noc 275595 rsn267; veslování 588307 Fenodyrie; voda 154881 a píšťalka 154873 pawsound
     potlesk 462362 Breviceps; smích 138112 snakebarney; kašel 348364 FrostyFrost
+    varhany: Simon Dalzell, Ivy Audio, sbírka VSCO 2 Community Edition (Versilian Studios)
     kroky, dřevo, papír, řemení: Kenney (kenney.nl); sníh 94337 Ryding; šplouchnutí: sbírka 40 CC0 water splash
 Hlasy postav: vytvořil počítač, model MOSS-TTS-Local-Transformer v1.5 (OpenMOSS, Apache 2.0).
 Písma: League Gothic a Libre Franklin, SIL Open Font License 1.1 (openfontlicense.org).
