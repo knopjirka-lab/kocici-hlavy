@@ -6838,18 +6838,53 @@ GAMES.zamek = {
   }
 };
 //ZAMEK>
-GAMES.pretah = { // přetahovaná o volant
-  n: 'Přetahovaná', start(o) { Object.assign(this, { p: .42, T: 0, end: 0, k: 0 }); $('hrat').textContent = o.n; }, info() { return this.end ? '' : 'Mačkejte mezerník nebo klikejte, co to jde. Majitel se drží volantu.'; }, btn() { return []; }, press() { if (!this.end) { this.p += .058 - this.o.t * .006; this.k = .12; audio.burst(320, .05, .3); } },
-  tick(dt) { this.T += dt; this.k = Math.max(0, this.k - dt); if (this.end) { if ((this.end -= dt) <= 0) { const o = this.o, v = this.p >= 1; MG.close(); v ? o.ok() : o.ne(); } return; } this.p -= dt * (1.2 - this.o.t * .065) * (.155 + this.o.t * .035 + Math.sin(this.T * 3) * .06 + Math.min(.08, this.T * .008)); if (this.p >= 1 || this.p <= 0) { this.p = clamp(this.p, 0, 1); this.end = .7; MG.ui(); } },
-  draw(g) { g.fillStyle = '#23303a'; g.fillRect(-40, -40, 1040, 640); g.fillStyle = '#5a6064'; g.fillRect(-40, 430, 1040, 200); const [tn, tc] = VZACNOST.T[this.o.t]; TX(g, VZACNOST.hv(this.o.t), 480, 42, 34, tc); TB(g, tn, 480, 74, 17, tc); const s = (this.p - .5) * -190 + (this.k > 0 ? -8 : 0); g.save(); g.translate(610, 330); g.fillStyle = this.o.col || '#5a1c1a'; RR(g, -90, -120, 330, 190, 34, this.o.col || '#5a1c1a'); g.fillStyle = '#141a20'; RR(g, -66, -98, 110, 88, 14, '#141a20'); for (const x of [-20, 180]) { g.fillStyle = '#15100d'; g.beginPath(); g.arc(x, 82, 52, 0, TAU); g.fill(); g.fillStyle = '#d8cfb8'; g.beginPath(); g.arc(x, 82, 24, 0, TAU); g.fill(); } g.restore();
-    const M = (x, y, c, h, l, k) => { g.fillStyle = c; g.beginPath(); g.moveTo(x - 34, y + 92); g.quadraticCurveTo(x - 36, y - 30, x, y - 34); g.quadraticCurveTo(x + 36, y - 30, x + 34, y + 92); g.fill(); g.fillStyle = '#e3b08e'; g.beginPath(); g.arc(x, y - 62, 27, 0, TAU); g.fill(); g.fillStyle = h; g.beginPath(); g.ellipse(x, y - 80, 40, 9, 0, 0, TAU); g.fill(); g.fillRect(x - 25, y - 108, 50, 30); g.strokeStyle = c; g.lineWidth = 19; g.beginPath(); g.moveTo(x + k * 18, y - 14); g.lineTo(x + k * l, y - 6 + Math.sin(this.T * 14) * 3); g.stroke(); g.fillStyle = '#2a1a10'; g.fillRect(x + k * 6 - 4, y - 66, 5, 5); g.fillRect(x + k * 17 - 4, y - 66, 5, 5); }; M(330 + s, 340, EXT.coat, '#4a3b2c', 105, 1); M(520 + s, 330 + Math.sin(this.T * 9) * 4, '#4a5a6a', '#1c1a18', 60, -1);
-    RR(g, 180, 486, 600, 30, 10, '#0c0a09'); RR(g, 184, 490, 592 * clamp(this.p, .02, 1), 22, 7, this.p > .7 ? '#7ab884' : '#f5b82e'); TB(g, 'Drží se', 130, 501, 17, '#e8dcc0'); TB(g, 'Je venku', 838, 501, 17, '#e8dcc0'); if (this.end) TX(g, this.p >= 1 ? 'Je venku!' : 'Zabouchl vám dveře před nosem.', 480, 170, 46); }
+//PRETAH<
+/* Přetahovaná: majitel se drží dveří, vy jeho. Hraje se přímo na ulici u skutečného auta. Tahat jde pořád, ale vyplatí se to, když on nabírá dech; kdo tahá naslepo, dojde mu dřív. */
+GAMES.pretah = {
+  n: 'Přetahovaná', svet: true,
+  start(o) { Object.assign(this, { p: .34, T: 0, end: 0, k: 0, de: 1, sl: false, ft: 1.1, msg: '', mt: 0, hl: '', ht: 0, vi: .34 }); $('hrat').textContent = o.n; },
+  prazdno(c) { // kdo se pere venku, nesedí za sklem; při dalším kreslení provozu se barva řidiče zase vrátí
+    for (const im of trafMesh && (trafMesh.car[c.m] || trafMesh.car[c.m === 'bila' ? 'hanspaul' : 'sarka']) || []) if (im.material.userData.R && im.instanceColor) for (let i = 0; i < im.count; i++) { im.getMatrixAt(i, _m); if (Math.hypot(_m.elements[12] - c.x, _m.elements[14] - c.z) < .6) { im.setColorAt(i, new THREE.Color(0, 0, 0)); im.instanceColor.needsUpdate = true; } }
+  },
+  stop() { const i = people.list.indexOf(this.M); if (i >= 0) people.list.splice(i, 1); this.M = null; if (this.hs) { Object.assign(hero, this.hs); this.hs = null; } },
+  info() { return this.end ? '' : 'Zatáhněte mezerníkem nebo klepnutím, když majitel nabírá dech. Když se drží křečovitě, jen ztrácíte síly.'; }, btn() { return []; },
+  press() {
+    if (this.end) return; const t = this.o.t; if (this.de < .14) { this.hlas('Nemáte dech', '#ff9a7a'); return; } this.k = .2; if (this.sl) { this.p += (.08 - t * .0015) * (.6 + Math.random() * .8); this.de -= .1; this.hlas(_pk(['Teď!', 'Hej rup!', 'Povoluje!']), '#f5b82e'); NAHR.hraj('tuk', .4, { r: 1.2 }); } else { this.p += .008; this.de -= .19; this.hlas('Drží se', '#f6f2e8'); NAHR.hraj('klep', .18, { r: .8 }); }
+  },
+  hlas(t, c) { this.hl = t; this.hc = c; this.ht = .5; },
+  tick(dt) {
+    this.T += dt; this.k = Math.max(0, this.k - dt); this.ht -= dt; const t = this.o.t; if (this.end) { if ((this.end -= dt) <= 0) { const o = this.o, v = this.p >= 1; MG.close(); v ? o.ok() : o.ne(); } return; }
+    this.de = Math.min(1, this.de + dt * (.3 - DR.d * .02)); if ((this.ft -= dt) < 0) { this.sl = !this.sl; this.ft = this.sl ? .76 - t * .035 + Math.random() * .25 : .8 + Math.random() * (1.2 + t * .05); if (!this.sl && Math.random() < .3 && this.ft > 1) this.ft = .6; } this.p -= dt * (this.sl ? .012 : .092 + t * .005 + this.T * .003);
+    if (this.p >= 1 || this.p <= 0) { const v = this.p >= 1; this.p = clamp(this.p, 0, 1); this.end = 1.5; this.msg = v ? 'Je venku!' : 'Zabouchl vám před nosem'; NAHR.hraj(v ? 'zuch' : 'dvere', .6); if (!v) NAHR.hraj('tuk', .5, { za: .2 }); MG.ui(); }
+  },
+  stavba(S) { S.tick = dt => this.obraz(dt, S); },
+  uprav(S) {
+    const c = this.o.c || { x: hero.x + 1.6, z: hero.z, yaw: 0, m: 'sarka' }, hx = MODELS[c.m].hx, e = [Math.cos(c.yaw), -Math.sin(c.yaw)], f = [Math.sin(c.yaw), Math.cos(c.yaw)], s = (hero.x - c.x) * e[0] + (hero.z - c.z) * e[1] < 0 ? -1 : 1, P = S.P = (u, v) => [c.x + e[0] * s * (hx + u) + f[0] * v, c.z + e[1] * s * (hx + u) + f[1] * v]; S.yw = Math.atan2(-e[0] * s, -e[1] * s); S.y = groundH(...P(.5, .1));
+    let b = -1; S.k = 1; for (const k of [1, -1]) { let d = 0; while (d < 5 && !blockedAt(P(1.1, k * d)[0], S.y + 1.2, P(1.1, k * d)[1]) && !inHouse(...P(1.1, k * d))) d += .5; if (d > b + .6) { b = d; S.k = k; } } S.d = Math.min(4.3, Math.max(2.6, b)); this.hs = { x: hero.x, y: hero.y, z: hero.z, yaw: hero.yaw, act: hero.act, actW: hero.actW, pose: hero.pose, fall: hero.fall, nak: hero.nak, mv: hero.mv }; hero.hide = false; hero.pose = null; hero.mv = 0;
+    this.prazdno(c);
+    this.M = AT.clovek({ hat: 'bowler', hatCol: '#1e1c1a', coat: ['#5a4a38', '#4a5a6a', '#6a3a34', '#2c2c34'][this.o.t], leg: '#2c2824', mous: 1, room: undefined, gy: undefined, quiet: 1, seed: 8.3, scn: { S: [], list: [] } }); people.list.push(this.M);
+  },
+  obraz(dt, S) {
+    const M = this.M, T = MG.t, v = this.end && this.p >= 1, n = this.end && !v, q = this.end ? clamp((1.5 - this.end) / .45, 0, 1) : 0; if (!M) return; this.vi = damp(this.vi, this.p, 9, dt); const u = .3 + this.vi * .62, tr = this.sl ? 0 : Math.sin(T * 31) * .008, tah = this.k > 0 ? Math.sin(this.k / .2 * Math.PI) : 0, a = S.P(n ? lerp(u, -.25, q) : u + tr + (v ? q * .25 : 0), .12), h = S.P(u + .56 + tah * .07 + (v ? q * .75 : n ? q * .5 : 0), .12 + (v ? q * .5 : 0));
+    M.x = a[0]; M.z = a[1]; M.yaw = S.yw; M.skryt = false; M.fall = v ? 1.25 * q * q : n ? -.25 * q : .08 + this.vi * .2 + tah * .05; M.act = this.end ? v ? 'jasot' : 'drzikl' : this.sl ? 'dech' : 'drzikl'; M.actW = true; M.face = this.sl ? 0 : 2; if (n && q >= 1) M.y = M.gy = S.y - 9; else M.gy = groundH(...S.P(.5, .1));
+    hero.x = h[0]; hero.z = h[1]; hero.y = groundH(...h); hero.yaw = S.yw; hero.fall = n ? 1.35 * q * q : v ? .25 * (1 - q) : .16 + this.vi * .12 + tah * .09; hero.act = v ? 'jasot' : n ? null : 'tahne'; hero.actW = true;
+    const c = S.c, o = S.P(1.75, S.k * S.d), l = S.P(.75 + this.vi * .25, 0), sh = tah * .006; c.up.set(0, 1, 0); c.position.set(o[0] + (Math.random() - .5) * sh, Math.max(S.y, groundH(...o)) + 1.5, o[1]); c.lookAt(l[0], S.y + .92, l[1]); S.fov = 40;
+  },
+  draw(g) {
+    if (!AT.a) return; const N = AT.napis.bind(AT), t = this.o.t, [tn, tc] = VZACNOST.T[t]; N(g, VZACNOST.hv(t), 14, 76, 30, tc, 'left'); N(g, tn, 14, 104, 22, tc, 'left');
+    if (!this.end) { const c = this.sl ? '#8fd08a' : '#d8402c'; N(g, this.sl ? 'Nabírá dech' : 'Drží se křečovitě', 480, 40, 38, this.sl ? '#a8e0a0' : '#f6f2e8'); RR(g, 380, 64, 200, 8, 4, c); AT.pruh(g, 250, 462, 460, 16, this.vi, this.vi > .7 ? '#7ab884' : '#f5b82e'); N(g, 'V autě', 236, 470, 24, '#f6f2e8', 'right'); N(g, 'Venku', 724, 470, 24, '#f6f2e8', 'left'); N(g, 'Dech', 236, 496, 20, '#cfe0f0', 'right'); AT.pruh(g, 250, 491, 460, 8, this.de, this.de < .3 ? '#d8402c' : '#8fb8d8'); if (this.ht > 0) N(g, this.hl, 480, 150 - (.5 - this.ht) * 30, 44, this.hc); }
+    if (this.msg) AT.cedule(g, this.msg, '', 120);
+  }
 };
+LIFEARM.drzikl = (s, T) => [-1.42 + Math.sin(T * 23 + s) * .025, -.16, .05 * s, s * -.1];
+LIFEARM.dech = (s, T) => s < 0 ? [-2.25, -1.75 + Math.sin(T * 7) * .15, -.1, .5] : [-1.3, -.3, .06, -.1];
+LIFEARM.tahne = (s, T, k, p) => [-1.12 - (p.fall || 0) * .5, -.42, .12 * s, s * -.42];
+//PRETAH>
 const KRADEZ = {
   jde() { if (STORY.cur || SQ.cur || RACE.on || TAXI.ride || JIZ.on) { toast('Teď máte rozdělanou jinou práci.'); return false; } return true; }, udal: 0,
   popis(id, t) { return `${MODELS[id].name}, ${VZACNOST.T[t][0]} ${VZACNOST.hv(t)}`; },
   zaparkovane(o) { if (!this.jde()) return; const t = VZACNOST.of(o.id, o.pr.x, o.pr.z); MG.open('zamek', { t, n: `Cizí auto: ${MODELS[o.id].name}`, ok: () => { enterCar(o); this.moje(o.id, t); this.hlas(t, .3); }, ne: () => { this.alarm(t); } }); },
-  jedouci(c) { if (!this.jde()) return; const t = VZACNOST.of(c.m, c.id * 7 + 3, 11); MG.open('pretah', { t, col: c.hcol, n: `Vystupovat: ${MODELS[c.m].name}`, ok: () => { const v = { x: c.x, z: c.z, yaw: c.yaw, m: c.m, col: c.hcol }, L = { sex: 'm', hat: _pk(['fedora', 'bowler', 'cap']), hatCol: '#2a2420', coat: _pk(CLO), leg: '#2c2824', mous: 1 }; c.dead = true; c.x = 0; c.z = -9999; this.vezmi(v.m, v.col, v.x, v.z, v.yaw); JIZ.shod(L, { x: v.x, z: v.z, yaw: v.yaw }, .1, MODELS[v.m].hx + .5, 'ri'); this.moje(v.m, t); this.hlas(t, .6); }, ne: () => { c.wait = 0; c.push = 2; honk(c.x, c.z); toast('Udržel se. A ještě vás vytroubil.', 3.5); addHeat(1); } }); },
+  jedouci(c) { if (!this.jde()) return; const t = VZACNOST.of(c.m, c.id * 7 + 3, 11); MG.open('pretah', { t, c, col: c.hcol, n: `Vystupovat: ${MODELS[c.m].name}`, ok: () => { const v = { x: c.x, z: c.z, yaw: c.yaw, m: c.m, col: c.hcol }, L = { sex: 'm', hat: _pk(['fedora', 'bowler', 'cap']), hatCol: '#2a2420', coat: _pk(CLO), leg: '#2c2824', mous: 1 }; c.dead = true; c.x = 0; c.z = -9999; this.vezmi(v.m, v.col, v.x, v.z, v.yaw); JIZ.shod(L, { x: v.x, z: v.z, yaw: v.yaw }, .1, MODELS[v.m].hx + .5, 'ri'); this.moje(v.m, t); this.hlas(t, .6); }, ne: () => { c.wait = 0; c.push = 2; honk(c.x, c.z); toast('Udržel se. A ještě vás vytroubil.', 3.5); addHeat(1); } }); },
   vezmi(id, col, x, z, yaw) { world.myCars.push({ car, mesh: carMesh }); makeCar(id, col); car.place(x, z, yaw); interpolate(1); if (car.col) { car.col.off = true; car.col = null; } hero.on = false; camYaw = yaw; mYaw = 0; audio.door(); marks.last.fill(null); setHud(); },
   moje(id, t) { car.kr = { t, c: VZACNOST.cena(id, t) }; car.fuel = PALIVO.N[id] * (.25 + Math.random() * .5); EXT.kr = (EXT.kr || 0) + 1; const S = EXT.krS ||= {}, k = id + t, nov = !S[k]; S[k] = 1; addXp(6 + t * 8 + (nov ? 8 : 0)); toast(`${this.popis(id, t)}. ${nov ? 'Takové jste ještě neměl. ' : ''}Plech by za něj dal ${kc(car.kr.c)}.`, 6); this.uklid(); saveTaxi(); },
   uklid() { for (const o of world.myCars.slice()) { const c = o.car; if (!c.kr || world.myCars.filter(q => q.car.kr).length < 5 || Math.hypot(c.x - car.x, c.z - car.z) < 90) continue; if (c.col) c.col.off = true; world.city.remove(o.mesh.root); world.myCars.splice(world.myCars.indexOf(o), 1); break; } },
