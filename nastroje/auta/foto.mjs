@@ -1,6 +1,6 @@
 import {createRequire} from 'module';import fs from 'fs';const {chromium}=createRequire('/opt/node-tools/node_modules/')('playwright');
-// node foto.mjs out low id,id... pohled
-const [,,out,low,ids,poh='34']=process.argv;fs.writeFileSync('all.js',(process.env.S||'zaklad.js vozy.js typy.js studio.js').split(' ').map(f=>fs.readFileSync(f,'utf8')).join('\n').replace(/^/,'(()=>{').replace(/$/,'})();'));
+// Snímky modelů aut přímo z hra.js. Nejdřív: node srv.mjs &   Pak: C=3 node foto.mjs /tmp/o.jpg 0 t77,popular 34,z,b,p   (0 = zblízka, 1 = zjednodušený; typ „tram“ má pohledy T1-T4)
+const [,,out,low,ids,poh='34']=process.argv;const H=fs.readFileSync('../../hra.js','utf8'),vyrez=H.slice(H.indexOf('/* ============================== VOZY ='),H.indexOf('const wheelsOf ='));fs.writeFileSync('/tmp/all.js','(()=>{'+fs.readFileSync('zaklad.js','utf8')+vyrez+fs.readFileSync('studio.js','utf8')+'})();');
 const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',String(e.stack||e).slice(0,500)));p.on('console',m=>m.type()==='error'&&console.log(m.text().slice(0,300)));
 await p.goto('http://127.0.0.1:8200/');await p.waitForFunction(()=>window.__ok,null,{timeout:15000});
 const P={T1:[[9,3.2,15],[0,1.7,-2],30],T2:[[-10,3.4,-22],[0,1.7,-6],28],T3:[[16,2,0],[0,1.9,0],36],T4:[[0,1.9,20],[0,1.9,0],14],B1:[[7,2.6,9],[0,1.3,0],30],B2:[[-7,2.6,-9],[0,1.3,0],30],34:[[4.2,1.9,6.4],[0,.72,0],28],z:[[-4.2,2.1,-6.4],[0,.72,0],28],b:[[9,1.1,0],[0,.78,0],28],p:[[0,1.1,9.5],[0,.8,0],20]};
