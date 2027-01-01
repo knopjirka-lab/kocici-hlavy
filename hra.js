@@ -2183,7 +2183,7 @@ const VUZY = {
     trafMesh.far[id] = [dej(T.b, M.vuzD, { tint: 1 }), dej(T.sklo, M.glassJ, { sklo: 1 }), ...(rid ? [dej(rid.geometry, M.trim, {})] : []), ...cis.map(im => dej(im.geometry, im.material, {}))]; return trafMesh.car[id] = [dej(toc(T.a), M.vuz, { tint: 1, stin: 1, toci: 1 }), dej(T.sklo, M.glassJ, { sklo: 1 }), ...(rid ? [rid] : []), ...cis];
   },
   cedule(t, w, h, x, y, z, ry = 0, vyrez = 1) { const g = new THREE.PlaneGeometry(w, h), u = signUV(t), a = g.attributes.uv; { const m = (u[0] + u[2]) / 2, d = (u[2] - u[0]) / 2 * vyrez; u[0] = m - d; u[2] = m + d; } for (let i = 0; i < 4; i++) a.setXY(i, a.getX(i) ? u[2] : u[0], a.getY(i) ? u[3] : u[1]); g.setAttribute('color', new THREE.Float32BufferAttribute(new Array(12).fill(1), 3)); g.rotateY(ry); g.translate(x, y, z); return g; },
-  linka(P, dej) { return [dej(this.cedule('LINKA B', 1.24, .2, 0, 2.5, P.zc + .0), M.sign, {})]; }
+  linka(P, dej) { return [dej(this.cedule('LINKA B', 1.24, .2, 0, 2.5, P.zc + .058), M.sign, {})]; }
 };
 /* tabulky podle typu vozu: nové typy si vezmou hodnoty od příbuzného */
 const JAKO = T => { for (const [k, P] of Object.entries(MODELS)) if (P.jako && T[k] === undefined) T[k] = T[P.jako]; return T; };
